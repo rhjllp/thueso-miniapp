@@ -86,6 +86,51 @@
   nav div{text-align:center;font-size:10.5px;color:var(--muted);cursor:pointer;font-weight:700}
   nav .ic{font-size:20px;display:block;margin-bottom:2px}
   nav .on{color:var(--accent)}
+  .pageHead{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+  .backBtn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);
+    background:var(--soft);font-size:20px;cursor:pointer;flex:0 0 42px}
+  .pageHead h2{margin:0;font-size:19px}
+  .svc{display:flex;align-items:center;gap:10px;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;
+    cursor:pointer;box-shadow:var(--shadow)}
+  .svc .nm{flex:1;font-weight:700;font-size:14.5px}
+  .svc .pr{color:var(--accent);font-weight:800;white-space:nowrap}
+  .svc.pin{border-color:#22c55e;background:#f0fdf4}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .tab{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);
+    font-weight:800;cursor:pointer;color:var(--muted)}
+  .tab.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+  .codeCard{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:15px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .codeCard .camp{font-weight:800;font-size:14px}
+  .codeCard .amt{color:var(--accent);font-weight:800;margin:4px 0}
+  .codeCard .cd{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .codeCard .cd code{flex:1;background:var(--soft);border:1px dashed var(--line);
+    border-radius:11px;padding:10px;font-weight:800;letter-spacing:.5px;overflow:auto}
+  .copyBtn{border:0;border-radius:11px;padding:11px 14px;background:#0d0d0d;color:#fff;
+    font-weight:800;cursor:pointer;white-space:nowrap}
+  .fresh{display:flex;gap:3px;margin-top:10px}
+  .fresh i{flex:1;height:7px;border-radius:99px;background:var(--line)}
+  .fresh i.on{background:#22c55e}.fresh i.mid{background:#eab308}.fresh i.low{background:#ef4444}
+  .balCard{background:linear-gradient(120deg,#14532d,#16a34a 55%,#0ea5e9);color:#fff;
+    border-radius:22px;padding:20px;margin-bottom:14px}
+  .balCard .v{font-size:30px;font-weight:900;margin:4px 0}
+  .amts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+  .amtBtn{padding:13px 4px;border-radius:14px;border:1px solid var(--line);
+    background:var(--soft);font-weight:800;cursor:pointer}
+  .amtBtn.on{background:#0d0d0d;color:#fff}
+  .qrBox{text-align:center;background:var(--soft);border:1px solid var(--line);
+    border-radius:18px;padding:16px;margin:12px 0}
+  .qrBox img{width:min(280px,80vw);border-radius:14px;background:#fff}
+  .bigNum{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;margin:8px 0}
+  .countBar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0}
+  .countBar i{display:block;height:100%;background:var(--accent);transition:width 1s linear}
+  .errBox{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:16px;
+    padding:15px;line-height:1.55;font-size:14px}
+  .menuRow{display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px;
+    cursor:pointer;font-weight:700;box-shadow:var(--shadow)}
+  .menuRow .ic{font-size:22px}.menuRow .arr{margin-left:auto;color:var(--muted)}
   .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);
     background:#0d0d0d;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;
     font-size:13px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
@@ -254,7 +299,7 @@
     <h1>Thu&#234; S&#7889; Gi&#225; R&#7867;</h1>
     <div class="sub"><span class="dot"></span><span id="hello">Shop t&#7921; &#273;&#7897;ng 24/7</span></div>
   </div>
-  <div class="wallet" onclick="go('wallet')">&#128091; V&#237; ti&#7873;n<br><b id="walletBal">Xem s&#7889; d&#432;</b></div>
+  <div class="wallet" onclick="openWallet()">&#128091; V&#237; ti&#7873;n<br><b id="walletBal">Xem s&#7889; d&#432;</b></div>
 </header>
 
 <div class="banner">
@@ -265,9 +310,9 @@
 </div>
 
 <div class="grid4">
-  <div class="qa" onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
-  <div class="qa" onclick="go('rentals')"><span class="ic">&#129534;</span>L&#7883;ch s&#7917; s&#7889;</div>
-  <div class="qa" onclick="go('shopee')"><span class="ic">&#127903;&#65039;</span>M&#227; Shopee</div>
+  <div class="qa" onclick="openRent()"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
+  <div class="qa" onclick="openRentals()"><span class="ic">&#129534;</span>L&#7883;ch s&#7917; s&#7889;</div>
+  <div class="qa" onclick="openShopee()"><span class="ic">&#127903;&#65039;</span>M&#227; Shopee</div>
   <div class="qa" onclick="openChat()"><span class="ic">&#129302;</span>Chat AI</div>
 </div>
 
@@ -276,7 +321,7 @@
 <div class="promise">
   <div class="pr"><b>&#128737;&#65039; Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 8 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
   <div class="pr"><b>&#9889; Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
-  <div class="pr"><b>&#127903;&#65039; M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, c&#243; m&#227; m&#7899;i b&#225;o ngay trong bot.</div>
+  <div class="pr"><b>&#127903;&#65039; M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, m&#7903; m&#7909;c M&#227; Shopee xem ngay trong app.</div>
   <div class="pr"><b>&#127974; N&#7841;p ti&#7873;n t&#7921; &#273;&#7897;ng</b>Qu&#233;t QR SePay, ti&#7873;n v&#224;o v&#237; trong ~30 gi&#226;y, kh&#244;ng c&#7847;n ch&#7901; admin.</div>
 </div>
 
@@ -284,6 +329,14 @@
 <div class="chips" id="chips"></div>
 <div class="sec">S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
 <div class="cards" id="cards"></div>
+</div>
+
+<div id="pageView" style="display:none">
+  <div class="pageHead">
+    <button class="backBtn" onclick="goHome()" aria-label="Quay l&#7841;i">&#8249;</button>
+    <h2 id="pageTitle"></h2>
+  </div>
+  <div id="pageBody"></div>
 </div>
 
 <div id="chatView" data-theme="dark" data-accent="violet">
@@ -343,17 +396,19 @@
 <div class="toast" id="toast">&#9989; &#272;&#227; sao ch&#233;p</div>
 
 <nav id="mainNav">
-  <div class="on" onclick="closeChat()"><span class="ic">&#128717;&#65039;</span>Shop</div>
-  <div onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
-  <div onclick="go('topup')"><span class="ic">&#127974;</span>N&#7841;p ti&#7873;n</div>
-  <div onclick="go('wallet')"><span class="ic">&#128091;</span>V&#237; ti&#7873;n</div>
-  <div onclick="go('support')"><span class="ic">&#128172;</span>H&#7895; tr&#7907;</div>
+  <div class="on" id="navHome" onclick="goHome()"><span class="ic">&#127968;</span>Trang ch&#7911;</div>
+  <div id="navRent" onclick="openRent()"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
+  <div onclick="openChat()"><span class="ic">&#129302;</span>Chat AI</div>
+  <div id="navWallet" onclick="openWallet()"><span class="ic">&#128091;</span>V&#237;</div>
+  <div id="navProfile" onclick="openProfile()"><span class="ic">&#128100;</span>C&#225; nh&#226;n</div>
 </nav>
 
 <script>
 const BOT = "Thuesoogiare_bot";
 const AI_BACKEND = "https://thueso-ai.syn026617.workers.dev";
 const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 18, "available": 18}]};
+const BANK_SHORT = "MBBank", BANK_ACCOUNT = "0783233832",
+      BANK_NAME = "NGUYEN PHAN HOC SY";
 let cat = "all", current = null, qty = 1, promo = false;
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand();
@@ -430,7 +485,7 @@ function render(){
       <div class="price">${fmt(p.price)}</div>
       <div class="stock">${p.available > 0 ? "\u2705 C\u00f2n " + p.available : "\u26d4 H\u1ebft h\u00e0ng"} \u00b7 giao t\u1ef1 \u0111\u1ed9ng</div>
     </div>`).join("")
-    : `<div class="empty">\u{1f622} Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.<br>Nh\u1ea5n \u{1f4f1} Thu\u00ea s\u1ed1 \u0111\u1ec3 thu\u00ea s\u1ed1 nh\u1eadn OTP nh\u00e9!</div>`;
+    : `<div class="empty">\u{1f622} Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.<br>Nh\u1ea5n \u{1f4f1} Thu\u00ea s\u1ed1 \u0111\u1ec3 thu\u00ea s\u1ed1 nh\u1eadn OTP ngay trong app nh\u00e9!</div>`;
 }
 function total(){ let t = current.price * qty;
   if (promo) t -= Math.min(15000, Math.round(t * 0.10)); return t; }
@@ -449,12 +504,387 @@ function drawSheet(){ const p = current;
     <div class="promo ${promo?"on":""}" onclick="promo=!promo;drawSheet()">
       <span>\u{1f39f}\ufe0f M\u00e3 <b>CHAO10</b> gi\u1ea3m 10% (t\u1ed1i \u0111a 15k)</span><b>${promo?"\u2705 \u0110ang d\u00f9ng":"Nh\u1ea5n \u0111\u1ec3 d\u00f9ng"}</b></div>
     <div class="row"><span>T\u1ed5ng thanh to\u00e1n</span><span class="total">${fmt(total())}</span></div>
-    <button class="buy" onclick="buy()">\u{1f45b} Thanh to\u00e1n b\u1eb1ng v\u00ed</button>
-    <button class="buy buy2" onclick="go('topup')">\u{1f3e6} N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed</button>
+    <button class="buy" id="buyBtn" onclick="buy()">\u{1f45b} Thanh to\u00e1n b\u1eb1ng v\u00ed VND</button>
+    <button class="buy buy2" onclick="closeSheet();openWallet(true)">\u{1f3e6} N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed</button>
     <button class="buy buy2" onclick="closeSheet()">\u0110\u00f3ng</button>`;
 }
 function chg(d){ qty = Math.max(1, Math.min(current.available || 1, qty + d)); drawSheet(); }
-function buy(){ go("buy_" + current.id + "_" + qty + (promo ? "_CHAO10" : "")); }
+async function buy(){
+  if (!tgInitData()) { toast("M\u1edf Mini App t\u1eeb bot Telegram \u0111\u1ec3 mua nh\u00e9"); return; }
+  const btn = document.getElementById("buyBtn");
+  btn.disabled = true; btn.textContent = "\u23f3 \u0110ang thanh to\u00e1n...";
+  const r = await appPost("/buy", {product_id: current.id, qty: qty,
+    price: total(), name: current.name}).catch(() => null);
+  if (r && r.ok) {
+    vndBal = r.data.balance; drawVndChip();
+    document.getElementById("sheetBox").innerHTML =
+      '<div style="font-size:44px;text-align:center">\u{1f389}</div>' +
+      '<h3 style="text-align:center">Mua th\u00e0nh c\u00f4ng!</h3>' +
+      '<div class="row"><span>M\u00e3 \u0111\u01a1n</span><b>' + esc(r.data.order.id) + '</b></div>' +
+      '<div class="row"><span>S\u1ea3n ph\u1ea9m</span><b>' + esc(current.name) + ' x' + qty + '</b></div>' +
+      '<div class="row"><span>\u0110\u00e3 tr\u1eeb v\u00ed</span><b>' + fmt(r.data.order.price) + '</b></div>' +
+      '<div class="row"><span>S\u1ed1 d\u01b0 c\u00f2n l\u1ea1i</span><b>' + fmt(r.data.balance) + '</b></div>' +
+      '<p style="color:var(--muted);line-height:1.55">\u0110\u01a1n giao th\u1ee7 c\u00f4ng: admin s\u1ebd x\u1eed l\u00fd v\u00e0 g\u1eedi h\u00e0ng cho b\u1ea1n. ' +
+      'Gi\u1eef m\u00e3 \u0111\u01a1n <b>' + esc(r.data.order.id) + '</b> \u0111\u1ec3 \u0111\u1ed1i chi\u1ebfu khi c\u1ea7n h\u1ed7 tr\u1ee3.</p>' +
+      '<button class="buy" onclick="closeSheet()">Xong</button>';
+    return;
+  }
+  btn.disabled = false; btn.textContent = "\u{1f45b} Thanh to\u00e1n b\u1eb1ng v\u00ed VND";
+  if (r && r.data && r.data.error === "insufficient_vnd") {
+    toast("V\u00ed kh\u00f4ng \u0111\u1ee7 ti\u1ec1n, n\u1ea1p th\u00eam nh\u00e9");
+    closeSheet(); openWallet(true);
+  } else toast("Kh\u00f4ng mua \u0111\u01b0\u1ee3c: " + errText(r));
+}
+
+/* ---- M\u00e0n h\u00ecnh trong app: thu\u00ea s\u1ed1 / l\u1ecbch s\u1eed / Shopee / v\u00ed / c\u00e1 nh\u00e2n ---- */
+let vndBal = null, svcList = [], rentPoll = null, rentTick = null,
+    topupPoll = null, shopeeTab = "new", topupAmt = 50000;
+function clearAppTimers(){
+  [rentPoll, rentTick, topupPoll].forEach(t => { if (t) clearInterval(t); });
+  rentPoll = rentTick = topupPoll = null;
+}
+function myUid(){
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.id) return String(u.id);
+  const d = userData();
+  return d && d.uid ? String(d.uid) : "";
+}
+function errText(r){
+  const e = r && r.data && r.data.error;
+  return {viotp_not_configured: "m\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn VIOTP_KEY",
+    sepay_not_configured: "m\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn SEPAY_TOKEN",
+    invalid_init_data: "kh\u00f4ng x\u00e1c th\u1ef1c \u0111\u01b0\u1ee3c t\u00e0i kho\u1ea3n Telegram",
+    insufficient_vnd: "v\u00ed kh\u00f4ng \u0111\u1ee7 ti\u1ec1n",
+    viotp_error: "ViOTP b\u00e1o l\u1ed7i" + (r.data.detail ? ": " + r.data.detail : ""),
+    sepay_error: "kh\u00f4ng ki\u1ec3m tra \u0111\u01b0\u1ee3c SePay",
+    network: "m\u1ea5t m\u1ea1ng"}[e] || e || "l\u1ed7i kh\u00f4ng r\u00f5";
+}
+async function appPost(path, body){
+  try { return await apiPost(path, Object.assign({initData: tgInitData()}, body || {})); }
+  catch (e) { return {ok: false, status: 0, data: {error: "network"}}; }
+}
+function needLoginHtml(){
+  return '<div class="errBox">M\u1edf Mini App t\u1eeb bot Telegram \u0111\u1ec3 d\u00f9ng t\u00ednh n\u0103ng n\u00e0y nh\u00e9. ' +
+    'App c\u1ea7n x\u00e1c th\u1ef1c t\u00e0i kho\u1ea3n Telegram c\u1ee7a b\u1ea1n \u0111\u1ec3 tr\u1eeb/ho\u00e0n v\u00ed \u0111\u00fang ng\u01b0\u1eddi.</div>';
+}
+function setNav(id){
+  ["navHome", "navRent", "navWallet", "navProfile"].forEach(x => {
+    const el = document.getElementById(x);
+    if (el) el.classList.toggle("on", x === id);
+  });
+}
+function showPage(title, html, navId){
+  clearAppTimers();
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("shopView").style.display = "none";
+  document.getElementById("pageView").style.display = "block";
+  document.getElementById("mainNav").style.display = "grid";
+  document.getElementById("pageTitle").textContent = title;
+  document.getElementById("pageBody").innerHTML = html;
+  setNav(navId || "");
+  window.scrollTo(0, 0);
+}
+function goHome(){
+  clearAppTimers();
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("pageView").style.display = "none";
+  document.getElementById("shopView").style.display = "block";
+  document.getElementById("mainNav").style.display = "grid";
+  setNav("navHome");
+  window.scrollTo(0, 0);
+}
+function drawVndChip(){
+  if (vndBal !== null)
+    document.getElementById("walletBal").textContent = fmt(vndBal);
+}
+async function loadVnd(){
+  if (!tgInitData()) return null;
+  const r = await appPost("/vnd");
+  if (r.ok) { vndBal = r.data.balance; drawVndChip(); return r.data; }
+  return null;
+}
+
+/* Thu\u00ea s\u1ed1 */
+async function openRent(){
+  if (!tgInitData()) { showPage("\u{1f4f1} Thu\u00ea s\u1ed1 nh\u1eadn OTP", needLoginHtml(), "navRent"); return; }
+  showPage("\u{1f4f1} Thu\u00ea s\u1ed1 nh\u1eadn OTP",
+    '<input class="search" id="svcQ" placeholder="\u{1f50d} T\u00ecm d\u1ecbch v\u1ee5: Shopee, Facebook, TikTok..." ' +
+    'oninput="loadServices()"><div id="svcList"><div class="empty">\u23f3 \u0110ang t\u1ea3i b\u1ea3ng gi\u00e1...</div></div>',
+    "navRent");
+  loadVnd();
+  loadServices();
+}
+let svcSeq = 0;
+async function loadServices(){
+  const qEl = document.getElementById("svcQ");
+  if (!qEl) return;
+  const seq = ++svcSeq;
+  const r = await appPost("/services", {q: qEl.value.trim()});
+  if (seq !== svcSeq || !document.getElementById("svcList")) return;
+  if (!r.ok) {
+    document.getElementById("svcList").innerHTML =
+      '<div class="errBox">Ch\u01b0a t\u1ea3i \u0111\u01b0\u1ee3c b\u1ea3ng gi\u00e1: ' + esc(errText(r)) + '.</div>';
+    return;
+  }
+  svcList = r.data.services || [];
+  if (r.data.balance !== undefined) { vndBal = r.data.balance; drawVndChip(); }
+  document.getElementById("svcList").innerHTML =
+    '<div style="color:var(--muted);font-size:13px;margin-bottom:10px">\u{1f45b} S\u1ed1 d\u01b0 v\u00ed: <b style="color:var(--text)">' +
+    fmt(vndBal || 0) + '</b> \u00b7 Kh\u00f4ng c\u00f3 m\u00e3 sau 8 ph\u00fat ho\u00e0n 100%</div>' +
+    (svcList.length ? svcList.map(s =>
+      '<div class="svc' + (s.id === 4 ? " pin" : "") + '" onclick="confirmRent(' + s.id + ')">' +
+      '<span class="nm">' + (s.id === 4 ? "\u{1f4cc} " : "") + esc(s.name) + '</span>' +
+      '<span class="pr">' + fmt(s.price) + '</span></div>').join("")
+      : '<div class="empty">Kh\u00f4ng th\u1ea5y d\u1ecbch v\u1ee5 ph\u00f9 h\u1ee3p.</div>');
+}
+function confirmRent(id){
+  const s = svcList.find(x => x.id === id);
+  if (!s) return;
+  current = null;
+  document.getElementById("sheetBox").innerHTML =
+    '<h3>\u{1f4f1} Thu\u00ea s\u1ed1 ' + esc(s.name) + '</h3>' +
+    '<div class="row"><span>\u{1f4b0} Gi\u00e1 thu\u00ea</span><b>' + fmt(s.price) + '</b></div>' +
+    '<div class="row"><span>\u{1f45b} S\u1ed1 d\u01b0 v\u00ed VND</span><b>' + fmt(vndBal || 0) + '</b></div>' +
+    '<p style="color:var(--muted);line-height:1.55">S\u1ed1 d\u00f9ng nh\u1eadn 1 m\u00e3 OTP, ch\u1edd t\u1ed1i \u0111a 8 ph\u00fat. ' +
+    'Kh\u00f4ng c\u00f3 m\u00e3, ti\u1ec1n t\u1ef1 ho\u00e0n 100% v\u00e0o v\u00ed.</p>' +
+    '<button class="buy" id="rentBtn" onclick="doRent(' + s.id + ')">Thu\u00ea ngay \u00b7 ' + fmt(s.price) + '</button>' +
+    '<button class="buy buy2" onclick="closeSheet();openWallet(true)">\u{1f3e6} N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed</button>' +
+    '<button class="buy buy2" onclick="closeSheet()">\u0110\u00f3ng</button>';
+  document.getElementById("sheet").classList.add("open");
+}
+async function doRent(id){
+  const btn = document.getElementById("rentBtn");
+  btn.disabled = true; btn.textContent = "\u23f3 \u0110ang thu\u00ea s\u1ed1...";
+  const r = await appPost("/rent", {service_id: id});
+  if (r.ok) {
+    closeSheet();
+    vndBal = r.data.balance; drawVndChip();
+    waitRental(r.data.rental);
+    return;
+  }
+  btn.disabled = false; btn.textContent = "Thu\u00ea ngay";
+  if (r.data && r.data.error === "insufficient_vnd") {
+    toast("V\u00ed kh\u00f4ng \u0111\u1ee7 ti\u1ec1n, n\u1ea1p th\u00eam nh\u00e9");
+    closeSheet(); openWallet(true);
+  } else toast("Kh\u00f4ng thu\u00ea \u0111\u01b0\u1ee3c: " + errText(r));
+}
+function rentalStatusHtml(r){
+  if (r.status === "done")
+    return '<div style="text-align:center;font-size:44px">\u{1f389}</div>' +
+      '<h3 style="text-align:center;margin:6px 0">Nh\u1eadn m\u00e3 th\u00e0nh c\u00f4ng!</h3>' +
+      '<div class="bigNum">' + esc(r.code || "") + '</div>' +
+      '<button class="buy" onclick="copyText(\'' + esc(r.code || "") + '\')">\u{1f4cb} Sao ch\u00e9p m\u00e3 OTP</button>' +
+      '<p style="color:var(--muted);text-align:center">\u{1f64f} C\u1ea3m \u01a1n b\u1ea1n \u0111\u00e3 s\u1eed d\u1ee5ng d\u1ecbch v\u1ee5 c\u1ee7a shop!</p>';
+  if (r.status === "expired")
+    return '<div style="text-align:center;font-size:44px">\u{1f4b8}</div>' +
+      '<h3 style="text-align:center;margin:6px 0">\u0110\u00e3 ho\u00e0n ti\u1ec1n v\u00e0o v\u00ed</h3>' +
+      '<p style="color:var(--muted);text-align:center;line-height:1.55">Xin l\u1ed7i b\u1ea1n, s\u1ed1 n\u00e0y kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c m\u00e3. ' +
+      '\u0110\u00e3 ho\u00e0n <b>' + fmt(r.paid) + '</b> v\u00e0o v\u00ed VND c\u1ee7a b\u1ea1n.</p>' +
+      '<button class="buy" onclick="openRent()">\u{1f504} Thu\u00ea l\u1ea1i ngay</button>';
+  const left = Math.max(0, 480 - (Math.floor(Date.now() / 1000) - r.created_at));
+  const mm = String(Math.floor(left / 60)).padStart(2, "0"),
+        ss = String(left % 60).padStart(2, "0");
+  return '<div style="text-align:center;color:var(--muted)">\u23f3 \u0110ang ch\u1edd m\u00e3 OTP \u00b7 c\u00f2n <b id="rentLeft">' +
+    mm + ":" + ss + '</b></div>' +
+    '<div class="countBar"><i id="rentBar" style="width:' + (left / 480 * 100) + '%"></i></div>' +
+    '<p style="color:var(--muted);font-size:13px;line-height:1.55">Ch\u01b0a th\u1ea5y m\u00e3 sau 1 ph\u00fat? V\u00e0o app d\u1ecbch v\u1ee5 b\u1ea5m ' +
+    '\u00abG\u1eedi l\u1ea1i m\u00e3\u00bb, ch\u1ecdn nh\u1eadn qua SMS, ki\u1ec3m tra \u0111\u00fang s\u1ed1 r\u1ed3i ch\u1edd th\u00eam 30\u201360 gi\u00e2y.</p>';
+}
+function waitRental(r){
+  showPage("\u{1f4f1} S\u1ed1 \u0111\u00e3 thu\u00ea",
+    '<div class="codeCard"><div class="camp">' + esc(r.service) + '</div>' +
+    '<div class="bigNum">' + esc(r.phone_local || r.phone) + '</div>' +
+    '<button class="buy" onclick="copyText(\'' + esc(r.phone_local || r.phone) + '\')">\u{1f4cb} Sao ch\u00e9p s\u1ed1</button>' +
+    (r.phone && r.phone !== r.phone_local
+      ? '<button class="buy buy2" onclick="copyText(\'' + esc(r.phone) + '\')">\u{1f4cb} Sao ch\u00e9p s\u1ed1 \u0111\u1ea7y \u0111\u1ee7 ' + esc(r.phone) + '</button>' : "") +
+    '</div><div class="codeCard" id="rentStatus">' + rentalStatusHtml(r) + '</div>' +
+    '<button class="buy buy2" onclick="openRentals()">\u{1f9fe} Xem l\u1ecbch s\u1eed s\u1ed1</button>', "navRent");
+  if (r.status !== "waiting") return;
+  rentTick = setInterval(() => {
+    const left = Math.max(0, 480 - (Math.floor(Date.now() / 1000) - r.created_at));
+    const el = document.getElementById("rentLeft"), bar = document.getElementById("rentBar");
+    if (!el) { clearInterval(rentTick); return; }
+    el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" +
+      String(left % 60).padStart(2, "0");
+    if (bar) bar.style.width = (left / 480 * 100) + "%";
+  }, 1000);
+  const poll = async () => {
+    const res = await appPost("/rental/check", {id: r.id});
+    if (!res.ok || !document.getElementById("rentStatus")) return;
+    if (res.data.balance !== undefined) { vndBal = res.data.balance; drawVndChip(); }
+    if (res.data.rental.status !== "waiting") {
+      clearAppTimers();
+      document.getElementById("rentStatus").innerHTML = rentalStatusHtml(res.data.rental);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    }
+  };
+  rentPoll = setInterval(poll, 5000);
+  poll();
+}
+async function openRentals(){
+  if (!tgInitData()) { showPage("\u{1f9fe} L\u1ecbch s\u1eed s\u1ed1", needLoginHtml(), "navRent"); return; }
+  showPage("\u{1f9fe} L\u1ecbch s\u1eed s\u1ed1", '<div class="empty">\u23f3 \u0110ang t\u1ea3i...</div>', "navRent");
+  const r = await appPost("/rentals");
+  if (!document.getElementById("pageBody")) return;
+  if (!r.ok) {
+    document.getElementById("pageBody").innerHTML =
+      '<div class="errBox">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c l\u1ecbch s\u1eed: ' + esc(errText(r)) + '</div>';
+    return;
+  }
+  const list = r.data.rentals || [];
+  document.getElementById("pageBody").innerHTML = list.length ? list.map(x =>
+    '<div class="codeCard"><div class="camp">' + esc(x.service) + '</div>' +
+    '<div style="color:var(--muted);font-size:13px;margin:4px 0">' +
+    esc(x.phone_local || x.phone) + ' \u00b7 ' +
+    new Date(x.created_at * 1000).toLocaleString("vi-VN") + ' \u00b7 ' + fmt(x.paid) + '</div>' +
+    (x.status === "done"
+      ? '<div class="cd"><code>\u{1f511} ' + esc(x.code || "") + '</code>' +
+        '<button class="copyBtn" onclick="copyText(\'' + esc(x.code || "") + '\')">Sao ch\u00e9p m\u00e3</button></div>'
+      : x.status === "waiting"
+        ? '<button class="buy" onclick="waitRentalById(' + x.id + ')">\u23f3 \u0110ang ch\u1edd m\u00e3 \u00b7 xem \u0111\u1ebfm ng\u01b0\u1ee3c</button>'
+        : '<div style="color:var(--muted)">\u231b Kh\u00f4ng c\u00f3 m\u00e3 \u00b7 \u0111\u00e3 ho\u00e0n ' + fmt(x.paid) + '</div>') +
+    '</div>').join("")
+    : '<div class="empty">Ch\u01b0a thu\u00ea s\u1ed1 n\u00e0o.<br><br><button class="copyBtn" onclick="openRent()">\u{1f4f1} Thu\u00ea s\u1ed1 ngay</button></div>';
+}
+async function waitRentalById(id){
+  const r = await appPost("/rental/check", {id: id});
+  if (r.ok) waitRental(r.data.rental);
+  else toast("Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c: " + errText(r));
+}
+
+/* M\u00e3 Shopee */
+async function openShopee(tab){
+  if (tab) shopeeTab = tab;
+  if (!tgInitData()) { showPage("\u{1f39f}\ufe0f M\u00e3 Shopee", needLoginHtml()); return; }
+  showPage("\u{1f39f}\ufe0f M\u00e3 Shopee",
+    '<div class="tabs">' +
+    '<button class="tab' + (shopeeTab === "new" ? " on" : "") + '" onclick="openShopee(\'new\')">\u{1f195} Ng\u01b0\u1eddi m\u1edbi</button>' +
+    '<button class="tab' + (shopeeTab === "old" ? " on" : "") + '" onclick="openShopee(\'old\')">\u{1f464} Ng\u01b0\u1eddi c\u0169</button></div>' +
+    '<div id="shopeeList"><div class="empty">\u23f3 \u0110ang t\u1ea3i m\u00e3...</div></div>');
+  const r = await appPost("/shopee");
+  const el = document.getElementById("shopeeList");
+  if (!el) return;
+  const list = (r.ok && r.data[shopeeTab]) || [];
+  el.innerHTML = (r.data && r.data.updated
+      ? '<div style="color:var(--muted);font-size:13px;margin-bottom:10px">C\u1eadp nh\u1eadt ' +
+        esc(r.data.updated) + ' \u00b7 m\u00e3 c\u00f3 l\u01b0\u1ee3t d\u00f9ng gi\u1edbi h\u1ea1n, d\u00f9ng s\u1edbm k\u1ebbo h\u1ebft</div>' : "") +
+    (list.length ? list.map(c => {
+      const parts = String(c.added || "").split("/");
+      let pct = 100;
+      if (parts.length === 3) {
+        const age = Math.max(0, Math.floor((Date.now() -
+          new Date(+parts[2], +parts[1] - 1, +parts[0]).getTime()) / 86400000));
+        pct = Math.max(10, 100 - age * 15);
+      }
+      const on = Math.round(pct / 100 * 8);
+      const cls = pct >= 60 ? "on" : pct >= 35 ? "mid" : "low";
+      return '<div class="codeCard"><div class="camp">\u{1f39f}\ufe0f ' + esc(c.campaign || "SHOPEE") + '</div>' +
+        '<div class="amt">\u{1f4b0} Gi\u1ea3m ' + esc(c.amount || "") + ' t\u1eeb ' + esc(c.min_spend || "0\u0111") + '</div>' +
+        '<div style="color:var(--muted);font-size:13px">\u{1f4cc} ' + esc(c.menu || "") + '</div>' +
+        '<div class="cd"><code>' + esc(c.code) + '</code>' +
+        '<button class="copyBtn" onclick="copyText(\'' + esc(c.code) + '\')">Sao ch\u00e9p</button></div>' +
+        '<div class="fresh">' + Array.from({length: 8}, (_, i) =>
+          '<i class="' + (i < on ? cls : "") + '"></i>').join("") + '</div>' +
+        '<div style="color:var(--muted);font-size:12px;margin-top:5px">\u0110\u1ed9 m\u1edbi c\u1ee7a m\u00e3 ' + pct + '%</div></div>';
+    }).join("")
+    : '<div class="empty">Ch\u01b0a c\u00f3 m\u00e3 \u1edf m\u1ee5c n\u00e0y, quay l\u1ea1i sau \u00edt ph\u00fat nh\u00e9.</div>');
+}
+
+/* V\u00ed VND + n\u1ea1p ti\u1ec1n */
+async function openWallet(focusTopup){
+  if (!tgInitData()) { showPage("\u{1f45b} V\u00ed ti\u1ec1n", needLoginHtml(), "navWallet"); return; }
+  showPage("\u{1f45b} V\u00ed ti\u1ec1n", '<div class="empty">\u23f3 \u0110ang t\u1ea3i s\u1ed1 d\u01b0...</div>', "navWallet");
+  const w = await loadVnd();
+  if (!document.getElementById("pageBody")) return;
+  if (!w) {
+    document.getElementById("pageBody").innerHTML =
+      '<div class="errBox">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c v\u00ed ti\u1ec1n. Ki\u1ec3m tra m\u1ea1ng r\u1ed3i m\u1edf l\u1ea1i nh\u00e9.</div>';
+    return;
+  }
+  const txs = (w.transactions || []).map(x =>
+    '<div class="rental"><span>' + esc(x.reason || x.kind) + '<br>' +
+    '<span style="color:var(--muted)">' +
+    new Date(x.created_at * 1000).toLocaleString("vi-VN") + '</span></span>' +
+    '<b style="color:' + (x.amount >= 0 ? "var(--accent)" : "#dc2626") + '">' +
+    (x.amount >= 0 ? "+" : "\u2212") + fmt(Math.abs(x.amount)) + '</b></div>').join("");
+  document.getElementById("pageBody").innerHTML =
+    '<div class="balCard"><div>\u{1f45b} S\u1ed1 d\u01b0 v\u00ed VND</div><div class="v">' + fmt(w.balance) + '</div>' +
+    '<div style="opacity:.85;font-size:13px">D\u00f9ng thu\u00ea s\u1ed1 v\u00e0 mua s\u1ea3n ph\u1ea9m ngay trong app</div></div>' +
+    '<div class="sec" id="topupSec">\u{1f3e6} N\u1ea1p ti\u1ec1n t\u1ef1 \u0111\u1ed9ng</div>' +
+    '<div class="amts">' + [10000, 20000, 50000, 100000, 200000, 500000].map(a =>
+      '<button class="amtBtn' + (a === topupAmt ? " on" : "") + '" onclick="setTopupAmt(' + a + ')">' +
+      fmt(a) + '</button>').join("") + '</div>' +
+    '<input class="search" id="topupCustom" type="number" min="10000" step="1000" ' +
+    'placeholder="Ho\u1eb7c nh\u1eadp s\u1ed1 ti\u1ec1n kh\u00e1c (t\u1eeb 10.000\u0111)" oninput="customTopupAmt()">' +
+    '<div id="qrArea"></div>' +
+    '<div class="sec">\u{1f4dc} Giao d\u1ecbch g\u1ea7n nh\u1ea5t</div>' +
+    (txs ? '<div class="profile">' + txs + '</div>'
+         : '<div class="empty">Ch\u01b0a c\u00f3 giao d\u1ecbch n\u00e0o.</div>');
+  drawQr();
+  if (focusTopup) {
+    const el = document.getElementById("topupSec");
+    if (el) el.scrollIntoView({behavior: "smooth"});
+  }
+  topupPoll = setInterval(() => checkTopup(false), 15000);
+}
+function setTopupAmt(a){ topupAmt = a; openWallet(true); }
+function customTopupAmt(){
+  const v = Math.trunc(Number(document.getElementById("topupCustom").value) || 0);
+  if (v >= 10000) { topupAmt = v; drawQr(); }
+}
+function drawQr(){
+  const el = document.getElementById("qrArea");
+  if (!el) return;
+  const des = "NAP" + myUid();
+  const qr = "https://qr.sepay.vn/img?bank=" + encodeURIComponent(BANK_SHORT) +
+    "&acc=" + encodeURIComponent(BANK_ACCOUNT) + "&template=compact&amount=" +
+    topupAmt + "&des=" + encodeURIComponent(des);
+  el.innerHTML = '<div class="qrBox"><img src="' + qr + '" alt="QR n\u1ea1p ti\u1ec1n">' +
+    '<div style="margin-top:10px;line-height:1.7">\u{1f3e6} <b>' + esc(BANK_SHORT) + '</b> \u00b7 ' +
+    esc(BANK_ACCOUNT) + (BANK_NAME ? '<br>\u{1f464} ' + esc(BANK_NAME) : "") +
+    '<br>\u{1f4b0} <b>' + fmt(topupAmt) + '</b> \u00b7 N\u1ed9i dung: <b>' + esc(des) + '</b></div>' +
+    '<button class="copyBtn" style="margin-top:8px" onclick="copyText(\'' + esc(des) +
+    '\')">\u{1f4cb} Sao ch\u00e9p n\u1ed9i dung</button>' +
+    '<p style="color:var(--muted);font-size:13px">Gi\u1eef nguy\u00ean n\u1ed9i dung chuy\u1ec3n kho\u1ea3n \u0111\u1ec3 ti\u1ec1n t\u1ef1 v\u00e0o v\u00ed trong ~30 gi\u00e2y.</p>' +
+    '<button class="buy" onclick="checkTopup(true)">\u2705 T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra</button></div>';
+}
+async function checkTopup(manual){
+  const r = await appPost("/topup/check");
+  if (!r.ok) {
+    if (manual) toast("Ch\u01b0a ki\u1ec3m tra \u0111\u01b0\u1ee3c: " + errText(r));
+    return;
+  }
+  if (r.data.balance !== undefined) { vndBal = r.data.balance; drawVndChip(); }
+  if (r.data.credited > 0) {
+    toast("\u{1f389} N\u1ea1p th\u00e0nh c\u00f4ng " + fmt(r.data.credited));
+    openWallet(false);
+  } else if (manual) toast("Ch\u01b0a th\u1ea5y ti\u1ec1n v\u00e0o, ch\u1edd th\u00eam \u00edt gi\u00e2y r\u1ed3i th\u1eed l\u1ea1i");
+}
+
+/* C\u00e1 nh\u00e2n + h\u1ed7 tr\u1ee3 (trong app) */
+function openProfile(){
+  const u = userData();
+  const name = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user &&
+    tg.initDataUnsafe.user.first_name) || "b\u1ea1n";
+  showPage("\u{1f464} C\u00e1 nh\u00e2n",
+    '<div class="profile"><h3>\u{1f44b} Xin ch\u00e0o ' + esc(name) + '</h3>' +
+    '<div class="pgrid"><div><div class="v">' + fmt(vndBal !== null ? vndBal : (u && u.balance) || 0) +
+    '</div><div class="k">V\u00ed VND</div></div>' +
+    '<div><div class="v">' + esc(myUid() || "\u2014") + '</div><div class="k">ID Telegram</div></div>' +
+    '<div><div class="v">' + ((u && u.ai_left) ?? "\u2014") + '</div><div class="k">L\u01b0\u1ee3t chat AI</div></div></div></div>' +
+    '<div class="menuRow" onclick="openRent()"><span class="ic">\u{1f4f1}</span>Thu\u00ea s\u1ed1 nh\u1eadn OTP<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openRentals()"><span class="ic">\u{1f9fe}</span>L\u1ecbch s\u1eed s\u1ed1 \u0111\u00e3 thu\u00ea<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openShopee()"><span class="ic">\u{1f39f}\ufe0f</span>M\u00e3 Shopee<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openWallet(true)"><span class="ic">\u{1f3e6}</span>N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openChat()"><span class="ic">\u{1f916}</span>Chat AI ASTRAL<span class="arr">\u203a</span></div>' +
+    '<div class="sec">\u{1f4ac} H\u1ed7 tr\u1ee3</div>' +
+    '<div class="profile" style="line-height:1.65">Thu\u00ea s\u1ed1 kh\u00f4ng c\u00f3 m\u00e3 sau 8 ph\u00fat \u0111\u01b0\u1ee3c ho\u00e0n 100% v\u00e0o v\u00ed. ' +
+    'N\u1ea1p ti\u1ec1n gi\u1eef nguy\u00ean n\u1ed9i dung <b>NAP' + esc(myUid()) + '</b> \u0111\u1ec3 t\u1ef1 c\u1ed9ng. ' +
+    '\u0110\u01a1n s\u1ea3n ph\u1ea9m giao th\u1ee7 c\u00f4ng, gi\u1eef m\u00e3 \u0111\u01a1n \u0111\u1ec3 \u0111\u1ed1i chi\u1ebfu. C\u1ea7n admin x\u1eed l\u00fd g\u1ea5p th\u00ec m\u1edf bot v\u00e0 nh\u1eafn k\u00e8m ID Telegram + m\u00e3 \u0111\u01a1n/l\u01b0\u1ee3t thu\u00ea c\u1ee7a b\u1ea1n.</div>' +
+    '<button class="buy buy2" onclick="go(\'support\')">\u{1f4ac} M\u1edf bot \u0111\u1ec3 nh\u1eafn admin</button>',
+    "navProfile");
+  loadVnd();
+}
 
 /* ---- ASTRAL AI Chat ---- */
 const A_LOGO = '<svg viewBox="0 0 100 100" fill="none" width="100%" height="100%">'
@@ -648,13 +1078,16 @@ function copyMsg(btn, i){ const c = curConv(); if (!c || !c.msgs[i]) return;
 function addSys(t){ const d = document.createElement("div"); d.className = "aSys";
   d.textContent = t; document.getElementById("msgs").appendChild(d); }
 function openChat(){
+  clearAppTimers();
   document.getElementById("shopView").style.display = "none";
+  document.getElementById("pageView").style.display = "none";
   document.getElementById("mainNav").style.display = "none";
   document.getElementById("chatView").style.display = "block";
   drawModelHead(); renderMsgs();
 }
 function closeChat(){
   document.getElementById("chatView").style.display = "none";
+  document.getElementById("pageView").style.display = "none";
   document.getElementById("shopView").style.display = "block";
   document.getElementById("mainNav").style.display = "grid";
   window.scrollTo(0, 0);
@@ -894,7 +1327,7 @@ async function runAi(q, image){
         + "<div class='aSub'>S\u1ed1 d\u01b0 hi\u1ec7n t\u1ea1i: <b>" + fmtNum(e.balance ?? 0)
         + " Token</b>. N\u1ea1p th\u00eam ho\u1eb7c nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng \u0111\u1ec3 ti\u1ebfp t\u1ee5c, "
         + "n\u1ed9i dung b\u1ea1n v\u1eeba nh\u1eadp v\u1eabn \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean.</div>"
-        + '<button class="aBtn" onclick="go(\'topup\')">N\u1ea1p ti\u1ec1n qua bot</button>'
+        + '<button class="aBtn" onclick="closeASheet();closeChat();openWallet(true)">N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed</button>'
         + '<button class="aBtn aBtn2" onclick="openWalletSheet()">Nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng</button>'
         + '<button class="aBtn aBtn2" onclick="closeASheet()">\u0110\u1ec3 sau</button>');
       return;
@@ -963,7 +1396,7 @@ async function openWalletSheet(){
     + '<input class="aField" id="giftCode" placeholder="Nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng" '
     + 'style="text-transform:uppercase">'
     + '<button class="aBtn" onclick="redeemGift()">Nh\u1eadn m\u00e3 qu\u00e0 t\u1eb7ng</button>'
-    + '<button class="aBtn aBtn2" onclick="go(\'topup\')">N\u1ea1p ti\u1ec1n qua bot</button>'
+    + '<button class="aBtn aBtn2" onclick="closeASheet();closeChat();openWallet(true)">N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed</button>'
     + "<h3 style='margin-top:16px'>Giao d\u1ecbch g\u1ea7n nh\u1ea5t</h3>"
     + (txs || '<div class="aEmpty">Ch\u01b0a c\u00f3 giao d\u1ecbch n\u00e0o.</div>'));
 }
@@ -1061,6 +1494,7 @@ async function adminGiftCreate(){
 initAstral();
 renderProfile();
 render();
+loadVnd();
 </script>
 </body>
 </html>

@@ -5,6 +5,11 @@
 //   BOT_TOKEN    = token bot Telegram (xác thực initData Mini App)
 //   ADMIN_SECRET = chuỗi bí mật dài tự đặt (quản trị ví Token)
 //   GROQ_KEY     = (tùy chọn) key Groq free cho mức Rất cao trả lời ngay
+//   VIOTP_KEY    = token API ViOTP (thuê số trong Mini App, trừ ví VND)
+//   SEPAY_TOKEN  = token API SePay (kiểm tra nạp tiền tự động)
+//   MARKUP_PERCENT = (tùy chọn, không phải secret) % lợi nhuận thuê số;
+//                    không đặt thì mặc định 55. Bot đang dùng 45 trong
+//                    settings.json — đặt 45 nếu muốn giá app = giá bot.
 // Binding D1 tên DB gắn vào database thueso-db. Xem WORKER_SETUP.md.
 // Không có DB/BOT_TOKEN thì chat chạy như cũ, không trừ Token.
 const MODELS = {
@@ -82,6 +87,22 @@ async function ensureTables(db) {
       "expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1)"),
     db.prepare("CREATE TABLE IF NOT EXISTS gift_redemptions (code TEXT, " +
       "uid TEXT, created_at INTEGER, PRIMARY KEY (code, uid))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS vnd_wallets (uid TEXT PRIMARY KEY, " +
+      "balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS vnd_transactions (" +
+      "id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, amount INTEGER, " +
+      "kind TEXT, reason TEXT, balance_after INTEGER, created_at INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS rentals (" +
+      "id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, viotp_id TEXT, " +
+      "service_id INTEGER, service TEXT, phone TEXT, phone_local TEXT, " +
+      "code TEXT, status TEXT, paid INTEGER, " +
+      "refunded INTEGER NOT NULL DEFAULT 0, created_at INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, " +
+      "uid TEXT, product_id TEXT, product_name TEXT, price INTEGER, " +
+      "qty INTEGER, delivered TEXT, status TEXT, created_at INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sepay_seen (tx_id TEXT PRIMARY KEY, " +
+      "created_at INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)"),
   ]);
   tablesReady = true;
 }
@@ -250,6 +271,272 @@ async function handleGiftRedeem(env, body) {
   return json({ ok: true, amount: gift.amount, balance });
 }
 
+/* ---------- Ví tiền VND + thuê số + nạp SePay + mua hàng ---------- */
+async function ensureVnd(db, uid) {
+  await ensureTables(db);
+  await db.prepare(
+    "INSERT OR IGNORE INTO vnd_wallets (uid, balance, updated_at) VALUES (?, 0, ?)")
+    .bind(uid, nowSec()).run();
+  return db.prepare("SELECT uid, balance FROM vnd_wallets WHERE uid = ?")
+    .bind(uid).first();
+}
+async function addVndTx(db, uid, amount, kind, reason, balanceAfter) {
+  await db.prepare(
+    "INSERT INTO vnd_transactions (uid, amount, kind, reason, balance_after, created_at) " +
+    "VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(uid, amount, kind, String(reason || "").slice(0, 200), balanceAfter, nowSec()).run();
+}
+async function vndBalance(db, uid) {
+  const w = await ensureVnd(db, uid);
+  return w ? w.balance : 0;
+}
+// Cộng/trừ VND nguyên tử; trừ quá số dư trả null (không âm).
+async function changeVnd(db, uid, amount, kind, reason) {
+  await ensureVnd(db, uid);
+  const upd = amount >= 0
+    ? await db.prepare(
+        "UPDATE vnd_wallets SET balance = balance + ?, updated_at = ? WHERE uid = ?")
+        .bind(amount, nowSec(), uid).run()
+    : await db.prepare(
+        "UPDATE vnd_wallets SET balance = balance + ?, updated_at = ? " +
+        "WHERE uid = ? AND balance >= ?")
+        .bind(amount, nowSec(), uid, -amount).run();
+  if (!upd.meta || upd.meta.changes === 0) return null;
+  const balance = await vndBalance(db, uid);
+  await addVndTx(db, uid, amount, kind, reason, balance);
+  return balance;
+}
+function markupPercent(env) {
+  const v = Number(env.MARKUP_PERCENT);
+  return Number.isFinite(v) && v >= 0 && v <= 500 ? v : 55;
+}
+const sellPrice = (env, cost) =>
+  Math.ceil((Number(cost) * (1 + markupPercent(env) / 100)) / 100) * 100;
+async function viotpCall(env, method, path, body) {
+  const res = await fetch("https://api.viotp.net" + path, {
+    method,
+    headers: { "Content-Type": "application/json",
+               "Accept": "application/json",
+               "User-Agent": "Mozilla/5.0 (compatible; ThueSoBot/1.0)",
+               "Authorization": "Bearer " + env.VIOTP_KEY },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+let servicesCache = { ts: 0, list: null };
+async function fetchServices(env) {
+  if (servicesCache.list && Date.now() - servicesCache.ts < 60000)
+    return servicesCache.list;
+  const r = await viotpCall(env, "GET", "/v1/services");
+  if (!r.ok || !Array.isArray(r.data)) return null;
+  const list = r.data
+    .filter(x => x && x.id !== undefined && Number(x.price) > 0)
+    .map(x => ({ id: Number(x.id), name: String(x.name || ""),
+                 cost: Number(x.price), price: sellPrice(env, x.price) }))
+    .sort((a, b) => (a.id === 4 ? -1 : b.id === 4 ? 1
+                     : a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
+  servicesCache = { ts: Date.now(), list };
+  return list;
+}
+async function handleServices(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
+  const list = await fetchServices(env).catch(() => null);
+  if (!list) return json({ error: "viotp_error" }, 502);
+  const q = String(body.q || "").trim().toLowerCase();
+  const out = (q ? list.filter(x => x.name.toLowerCase().includes(q)) : list)
+    .slice(0, 50);
+  return json({ services: out, markup_percent: markupPercent(env),
+                balance: await vndBalance(env.DB, auth.user.uid) });
+}
+async function handleRent(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
+  const serviceId = Math.trunc(Number(body.service_id) || 0);
+  const list = await fetchServices(env).catch(() => null);
+  const svc = list && list.find(x => x.id === serviceId);
+  if (!svc) return json({ error: "service_not_found" }, 404);
+  const uid = auth.user.uid;
+  // Giữ tiền nguyên tử trước khi gọi ViOTP để không thuê trùng khi bấm 2 lần /
+  // số dư đổi giữa chừng; ViOTP lỗi thì hoàn ngay, khách không mất tiền.
+  const held = await changeVnd(env.DB, uid, -svc.price, "rent_hold",
+                               "Thuê số " + svc.name);
+  if (held === null)
+    return json({ error: "insufficient_vnd", balance: await vndBalance(env.DB, uid),
+                  price: svc.price }, 402);
+  const r = await viotpCall(env, "POST", "/v1/rentals", { serviceId }).catch(() => null);
+  if (!r || !r.ok || !r.data || r.data.id === undefined) {
+    const balance = await changeVnd(env.DB, uid, svc.price, "rent_refund",
+                                    "Hoàn tiền thuê số lỗi " + svc.name);
+    return json({ error: "viotp_error",
+                  code: (r && r.data && r.data.code) || "network",
+                  detail: (r && r.data && r.data.detail) || "",
+                  balance }, 502);
+  }
+  const ins = await env.DB.prepare(
+    "INSERT INTO rentals (uid, viotp_id, service_id, service, phone, phone_local, " +
+    "code, status, paid, refunded, created_at) VALUES (?, ?, ?, ?, ?, ?, '', 'waiting', ?, 0, ?)")
+    .bind(uid, String(r.data.id), serviceId, svc.name,
+          String(r.data.phone || ""), String(r.data.phoneLocal || r.data.phone || ""),
+          svc.price, nowSec()).run();
+  const rental = await env.DB.prepare("SELECT * FROM rentals WHERE id = ?")
+    .bind(ins.meta.last_row_id).first();
+  return json({ ok: true, rental, balance: held });
+}
+async function handleRentals(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  await ensureTables(env.DB);
+  const rows = await env.DB.prepare(
+    "SELECT * FROM rentals WHERE uid = ? ORDER BY id DESC LIMIT 20")
+    .bind(auth.user.uid).all();
+  return json({ rentals: rows.results || [] });
+}
+async function handleRentalCheck(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  await ensureTables(env.DB);
+  const id = Math.trunc(Number(body.id) || 0);
+  let rental = await env.DB.prepare(
+    "SELECT * FROM rentals WHERE id = ? AND uid = ?")
+    .bind(id, auth.user.uid).first();
+  if (!rental) return json({ error: "rental_not_found" }, 404);
+  if (rental.status !== "waiting")
+    return json({ rental, balance: await vndBalance(env.DB, auth.user.uid) });
+  let expired = nowSec() - rental.created_at > 480;
+  if (env.VIOTP_KEY && rental.viotp_id) {
+    const r = await viotpCall(env, "GET",
+      "/v1/rentals/" + encodeURIComponent(rental.viotp_id)).catch(() => null);
+    if (r && r.ok && r.data) {
+      if (Number(r.data.status) === 1 && r.data.code) {
+        await env.DB.prepare(
+          "UPDATE rentals SET status = 'done', code = ? WHERE id = ? AND status = 'waiting'")
+          .bind(String(r.data.code), id).run();
+        rental = await env.DB.prepare("SELECT * FROM rentals WHERE id = ?")
+          .bind(id).first();
+        return json({ rental, content: r.data.content || "",
+                      balance: await vndBalance(env.DB, auth.user.uid) });
+      }
+      if (Number(r.data.status) === 2) expired = true;
+    }
+  }
+  if (expired) {
+    // Cờ refunded + điều kiện status chống hoàn 2 lần khi poll trùng.
+    const claim = await env.DB.prepare(
+      "UPDATE rentals SET status = 'expired', refunded = 1 " +
+      "WHERE id = ? AND status = 'waiting' AND refunded = 0").bind(id).run();
+    let balance = await vndBalance(env.DB, auth.user.uid);
+    if (claim.meta && claim.meta.changes > 0)
+      balance = await changeVnd(env.DB, auth.user.uid, rental.paid, "rent_refund",
+                                "Hoàn tiền không có mã " + rental.service);
+    rental = await env.DB.prepare("SELECT * FROM rentals WHERE id = ?")
+      .bind(id).first();
+    return json({ rental, balance });
+  }
+  return json({ rental, balance: await vndBalance(env.DB, auth.user.uid) });
+}
+async function handleVnd(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  const balance = await vndBalance(env.DB, auth.user.uid);
+  const txs = await env.DB.prepare(
+    "SELECT amount, kind, reason, balance_after, created_at FROM vnd_transactions " +
+    "WHERE uid = ? ORDER BY id DESC LIMIT 20").bind(auth.user.uid).all();
+  return json({ uid: auth.user.uid, balance, transactions: txs.results || [] });
+}
+async function handleTopupCheck(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!env.SEPAY_TOKEN) return json({ error: "sepay_not_configured" }, 501);
+  await ensureTables(env.DB);
+  const res = await fetch("https://userapi.sepay.vn/v2/transactions?per_page=20", {
+    headers: { "Accept": "application/json",
+               "Authorization": "Bearer " + env.SEPAY_TOKEN },
+  }).catch(() => null);
+  if (!res || !res.ok) return json({ error: "sepay_error" }, 502);
+  const data = await res.json().catch(() => ({}));
+  let txs = [];
+  if (Array.isArray(data)) txs = data;
+  else for (const k of ["data", "transactions", "items"])
+    if (Array.isArray(data[k])) { txs = data[k]; break; }
+  const init = await env.DB.prepare(
+    "SELECT value FROM meta WHERE key = 'sepay_initialized'").first();
+  const firstRun = !init;
+  let credited = 0;
+  for (const tx of txs) {
+    const txId = String(tx.id || tx.uuid || "");
+    if (!txId) continue;
+    // Đánh dấu seen nguyên tử: giao dịch chỉ được xử lý đúng 1 lần.
+    const claim = await env.DB.prepare(
+      "INSERT OR IGNORE INTO sepay_seen (tx_id, created_at) VALUES (?, ?)")
+      .bind(txId, nowSec()).run();
+    if (!claim.meta || claim.meta.changes === 0) continue;
+    if (firstRun) continue; // lần đầu chỉ ghi nhận, không cộng tiền cũ
+    const content = String(tx.transaction_content || tx.content || "")
+      .replace(/ /g, "").toUpperCase();
+    const amount = Math.trunc(Number(tx.amount_in || tx.amount || 0));
+    const m = content.match(/NAP(\d{5,})/);
+    if (m && amount > 0) {
+      await ensureVnd(env.DB, m[1]);
+      await changeVnd(env.DB, m[1], amount, "topup", "Nạp tiền tự động SePay");
+      if (m[1] === auth.user.uid) credited += amount;
+    }
+  }
+  if (firstRun)
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO meta (key, value) VALUES ('sepay_initialized', '1')").run();
+  return json({ ok: true, credited,
+                balance: await vndBalance(env.DB, auth.user.uid) });
+}
+let shopeeCache = { ts: 0, data: null };
+async function handleShopee(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (shopeeCache.data && Date.now() - shopeeCache.ts < 60000)
+    return json(shopeeCache.data);
+  try {
+    const res = await fetch(
+      "https://raw.githubusercontent.com/rhjllp/thueso-miniapp/main/shopee_codes.json");
+    if (!res.ok) throw new Error("http");
+    const data = await res.json();
+    const out = { updated: data.updated || "", new: data.new || [], old: data.old || [] };
+    shopeeCache = { ts: Date.now(), data: out };
+    return json(out);
+  } catch {
+    return json({ updated: "", new: [], old: [], error: "shopee_unavailable" });
+  }
+}
+async function handleBuy(env, body) {
+  const auth = await authUser(env, body);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  // price = tổng tiền của đơn (app đã tính số lượng + mã giảm giá).
+  // Giá tĩnh từ app như đã ghi trong WORKER_SETUP.md.
+  const price = Math.trunc(Number(body.price) || 0);
+  const qty = Math.max(1, Math.min(100, Math.trunc(Number(body.qty) || 1)));
+  const productId = String(body.product_id || "").slice(0, 64);
+  const name = String(body.name || "").slice(0, 200);
+  if (!productId || price <= 0 || price > 100000000)
+    return json({ error: "bad_order" }, 400);
+  const uid = auth.user.uid;
+  const balance = await changeVnd(env.DB, uid, -price, "buy",
+                                  "Mua " + (name || productId) + " x" + qty);
+  if (balance === null)
+    return json({ error: "insufficient_vnd",
+                  balance: await vndBalance(env.DB, uid), price }, 402);
+  const orderId = "DH" + Date.now().toString(36).toUpperCase() +
+    Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
+  await env.DB.prepare(
+    "INSERT INTO orders (id, uid, product_id, product_name, price, qty, delivered, status, created_at) " +
+    "VALUES (?, ?, ?, ?, ?, ?, '', 'manual', ?)")
+    .bind(orderId, uid, productId, name, price, qty, nowSec()).run();
+  const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
+    .bind(orderId).first();
+  return json({ ok: true, order, balance });
+}
+
 /* ---------- Admin ---------- */
 function isAdmin(request, env) {
   return !!env.ADMIN_SECRET &&
@@ -290,6 +577,22 @@ async function handleAdmin(request, env, body, path) {
     await addTx(env.DB, uid, applied, "admin", body.reason || "", balance);
     return json({ ok: true, uid, requested: amount, applied, balance });
   }
+  if (path === "/admin/vnd/adjust") {
+    const uid = String(body.uid || "").trim();
+    const amount = Math.trunc(Number(body.amount) || 0);
+    if (!uid || !amount || Math.abs(amount) > 100000000)
+      return json({ error: "bad_adjust" }, 400);
+    const cur = await vndBalance(env.DB, uid);
+    const applied = amount > 0 ? amount : -Math.min(-amount, cur);
+    const balance = applied === 0 ? cur
+      : await changeVnd(env.DB, uid, applied, "admin", body.reason || "");
+    return json({ ok: true, uid, requested: amount, applied, balance });
+  }
+  if (path === "/admin/orders") {
+    const rows = await env.DB.prepare(
+      "SELECT * FROM orders ORDER BY created_at DESC LIMIT 100").all();
+    return json({ orders: rows.results || [] });
+  }
   if (path === "/admin/gift/create") {
     const code = String(body.code || "").trim().toUpperCase();
     const amount = Math.trunc(Number(body.amount) || 0);
@@ -320,6 +623,14 @@ export default {
       if (path === "/" || path === "/chat") return await handleChat(request, env, body);
       if (path === "/wallet") return await handleWallet(env, body);
       if (path === "/gift/redeem") return await handleGiftRedeem(env, body);
+      if (path === "/services") return await handleServices(env, body);
+      if (path === "/rent") return await handleRent(env, body);
+      if (path === "/rentals") return await handleRentals(env, body);
+      if (path === "/rental/check") return await handleRentalCheck(env, body);
+      if (path === "/vnd") return await handleVnd(env, body);
+      if (path === "/topup/check") return await handleTopupCheck(env, body);
+      if (path === "/shopee") return await handleShopee(env, body);
+      if (path === "/buy") return await handleBuy(env, body);
       if (path.startsWith("/admin/")) return await handleAdmin(request, env, body, path);
       return json({ error: "not_found" }, 404);
     } catch (e) {
