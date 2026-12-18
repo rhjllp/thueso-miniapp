@@ -112,12 +112,12 @@
     color:var(--c-text);cursor:pointer;display:grid;place-items:center}
   .aIcon:active{background:var(--c-hov);transform:scale(.95)}
   .aIcon svg{width:21px;height:21px}
-  .aModelBtn{display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;
+  .aModelBtn{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;border:0;background:transparent;cursor:pointer;
     color:var(--c-text);padding:8px 10px;border-radius:14px;text-align:left;min-height:44px;min-width:0}
   .aModelBtn:active{background:var(--c-hov)}
   .aModelBtn .mt{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aModelBtn .ms{font-size:11px;color:var(--c-mut);white-space:nowrap}
-  .aLeft{margin-left:auto;font-size:11.5px;color:var(--c-mut);border:1px solid var(--c-line);
+  .aLeft{margin-left:auto;white-space:nowrap;flex:0 0 auto;font-size:11.5px;color:var(--c-mut);border:1px solid var(--c-line);
     border-radius:999px;padding:8px 11px;white-space:nowrap;cursor:pointer;background:transparent;
     font-family:inherit;min-height:38px}
   .aField{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--c-line);
@@ -715,7 +715,7 @@ function initAstral(){
   syncSend();
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let walletState = null, lastChatMeta = null;
+let walletState = null, lastChatMeta = null, walletErr = '';
 function tgInitData(){ return (tg && tg.initData) || ""; }
 const fmtNum = n => (+n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 function drawTokenChip(){
@@ -738,9 +738,10 @@ async function loadWallet(){
   try {
     const r = await apiPost("/wallet", {initData: tgInitData()});
     if (r.ok && r.data.balance !== undefined) {
-      walletState = r.data; drawTokenChip(); return walletState;
+      walletState = r.data; walletErr = ''; drawTokenChip(); return walletState;
     }
-  } catch (e) {}
+    walletErr = (r.data && r.data.error) || ('HTTP ' + r.status);
+  } catch (e) { walletErr = 'network'; }
   // M\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn v\u00ed: quay v\u1ec1 hi\u1ec7n l\u01b0\u1ee3t AI \u0111\u1ed3ng b\u1ed9 t\u1eeb bot.
   const u = userData(), el = document.getElementById("aLeft");
   if (u && u.ai_left !== undefined && u.ai_left !== null)
@@ -943,8 +944,9 @@ async function openWalletSheet(){
   openASheet("<h3>V\u00ed Token</h3><div class='aSub'>\u0110ang t\u1ea3i s\u1ed1 d\u01b0...</div>");
   const w = await loadWallet();
   if (!w) {
-    openASheet("<h3>V\u00ed Token</h3><div class='aSub'>M\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn v\u00ed Token. "
-      + "Chat AI v\u1eabn d\u00f9ng l\u01b0\u1ee3t AI \u0111\u1ed3ng b\u1ed9 t\u1eeb bot.</div>"
+    openASheet("<h3>V\u00ed Token</h3><div class='aSub'>Ch\u01b0a k\u1ebft n\u1ed1i \u0111\u01b0\u1ee3c v\u00ed Token"
+      + (walletErr ? " (l\u1ed7i: " + esc(walletErr) + ")" : "")
+      + ". Chat AI v\u1eabn d\u00f9ng l\u01b0\u1ee3t AI \u0111\u1ed3ng b\u1ed9 t\u1eeb bot.</div>"
       + '<button class="aBtn aBtn2" onclick="closeASheet()">\u0110\u00f3ng</button>');
     return;
   }
