@@ -397,15 +397,16 @@ function voiceInput(){
     e.results[0][0].transcript; };
   r.start(); toast("\u{1f399}\ufe0f \u0110ang nghe...");
 }
-async function askBackend(system, q, image){
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function askOnce(system, q, image){
   if (AI_BACKEND) {
     const res = await fetch(AI_BACKEND, {method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({model: aiModel.id, level: aiLevel,
         system: system, history: chatHistory.slice(-12), prompt: q,
         image: image || null, max_tokens: LEVELS[aiLevel].tokens})});
-    const data = await res.json();
-    if (!res.ok || !data.reply) throw new Error(res.status);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.reply) throw {status: res.status};
     return data.reply;
   }
   if (image) {
@@ -419,7 +420,8 @@ async function askBackend(system, q, image){
     const data = await res.json().catch(() => ({}));
     const text = data && data.choices && data.choices[0] &&
       data.choices[0].message && data.choices[0].message.content;
-    if (!res.ok || !text) throw new Error(res.status);
+    if (!res.ok || !text) throw {status: res.status,
+      retry: (data && data.error && data.error.retry_after) || 0};
     return text.trim();
   }
   const ctx = chatHistory.slice(-6)
@@ -429,8 +431,44 @@ async function askBackend(system, q, image){
     "?model=openai-fast&system=" + encodeURIComponent(system);
   const res = await fetch(url);
   const text = (await res.text()).trim();
-  if (!res.ok || !text) throw new Error(res.status);
+  if (!res.ok || !text || text.startsWith("Free limit")) {
+    const m = text.match(/wait (\d+) seconds/);
+    throw {status: res.status, retry: m ? +m[1] : 0};
+  }
   return text;
+}
+async function askLlm7(system, q){
+  const res = await fetch("https://api.llm7.io/v1/chat/completions", {method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({model:"gpt-oss:20b", messages:[
+      {role:"system", content:system},
+      ...chatHistory.slice(-6).map(h => ({role: h.role === "me" ? "user" : "assistant", content: h.text})),
+      {role:"user", content:q}]})});
+  const data = await res.json().catch(() => ({}));
+  const text = data && data.choices && data.choices[0] &&
+    data.choices[0].message && data.choices[0].message.content;
+  if (!res.ok || !text) throw {status: res.status};
+  return text.trim();
+}
+async function askBackend(system, q, image, onWait){
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { return await askOnce(system, q, image); }
+    catch (e) {
+      lastErr = e;
+      if (!image && attempt === 0) {
+        try { return await askLlm7(system, q); } catch (e2) { lastErr = e2; }
+      }
+      if (attempt === 3) break;
+      let wait = Math.min(50, Math.max(8, (e && e.retry) || 20));
+      while (wait > 0) {
+        if (onWait) onWait("\u23f3 AI mi\u1ec5n ph\u00ed \u0111ang gi\u1edbi h\u1ea1n l\u01b0\u1ee3t, t\u1ef1 g\u1eedi l\u1ea1i sau " + wait + " gi\u00e2y...");
+        await sleep(1000); wait--;
+      }
+      if (onWait) onWait("\u0110ang suy ngh\u0129...");
+    }
+  }
+  throw lastErr || new Error("ai");
 }
 async function sendChat(){
   const inp = document.getElementById("chatInput");
@@ -448,12 +486,13 @@ async function sendChat(){
     aiModel.name + ". T\u00ednh c\u00e1ch c\u1ee9ng r\u1eafn, th\u1eb3ng th\u1eafn, kh\u00f4ng n\u1ecbnh, kh\u00f4ng v\u00f2ng vo, v\u1eabn l\u1ecbch s\u1ef1, kh\u00f4ng ch\u1eedi b\u1eady. " +
     LEVELS[aiLevel].note + " Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
   try {
-    const text = await askBackend(system, q, image);
+    const text = await askBackend(system, q, image, t => { wait.textContent = t; });
     wait.textContent = text;
     chatHistory.push({role:"me", text:q}, {role:"ai", text:text});
   } catch (e) {
-    wait.textContent = "\u26a0\ufe0f AI \u0111ang b\u1eadn/gi\u1edbi h\u1ea1n l\u01b0\u1ee3t mi\u1ec5n ph\u00ed, b\u1ea1n ch\u1edd kho\u1ea3ng 30-45 gi\u00e2y r\u1ed3i g\u1eedi l\u1ea1i nh\u00e9. " +
-      "Mu\u1ed1n h\u1ecfi \u0111\u00fang m\u00f4 h\u00ecnh " + aiModel.name + " kh\u00f4ng gi\u1edbi h\u1ea1n, b\u1ea5m Chat AI trong bot Telegram.";
+    wait.textContent = "\u26a0\ufe0f \u0110\u00e3 t\u1ef1 g\u1eedi l\u1ea1i 4 l\u1ea7n m\u00e0 ngu\u1ed3n AI mi\u1ec5n ph\u00ed v\u1eabn gi\u1edbi h\u1ea1n. " +
+      "B\u1ea1n g\u1eedi l\u1ea1i sau \u00edt ph\u00fat, ho\u1eb7c h\u1ecfi \u0111\u00fang m\u00f4 h\u00ecnh " + aiModel.name +
+      " kh\u00f4ng gi\u1edbi h\u1ea1n trong bot Telegram nh\u00e9.";
   }
   sending = false;
   document.getElementById("sendBtn").disabled = false;
