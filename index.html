@@ -84,6 +84,28 @@
     background:#052e16;color:#bbf7d0;border:1px solid var(--accent);padding:10px 16px;
     border-radius:999px;font-weight:700;font-size:13px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%)}
+  #chatView{display:none}
+  .chatHead{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .models{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .model{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+    font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+  .model.on{background:var(--accent2);color:#04121f;border-color:var(--accent2)}
+  .sliderWrap{margin-top:6px}
+  .sliderTop{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+  .sliderTop b{color:var(--gold)}
+  input[type=range]{width:100%;height:34px;accent-color:var(--accent2);cursor:pointer}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-4px}
+  #msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;min-height:180px}
+  .msg{max-width:86%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .msg.me{align-self:flex-end;background:linear-gradient(120deg,#22c55e,#16a34a);color:#04150a;border-bottom-right-radius:6px}
+  .msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12.5px;text-align:center}
+  .composer{position:fixed;left:12px;right:12px;bottom:86px;display:flex;gap:8px;z-index:16}
+  .composer input{flex:1;padding:14px 16px;border-radius:16px;border:1px solid var(--line);
+    background:#111830;color:var(--text);font-size:15px;outline:none}
+  .composer button{padding:0 20px;border:0;border-radius:16px;font-weight:800;font-size:15px;cursor:pointer;
+    background:linear-gradient(120deg,#38bdf8,#2563eb);color:#fff}
+  .composer button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -103,11 +125,12 @@
   <span class="code" onclick="copyText('CHAO10')">&#127903;&#65039; CHAO10 &#128203;</span>
 </div>
 
+<div id="shopView">
 <div class="grid4">
   <div class="qa" onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
   <div class="qa" onclick="go('rentals')"><span class="ic">&#129534;</span>L&#7883;ch s&#7917; s&#7889;</div>
   <div class="qa" onclick="go('shopee')"><span class="ic">&#127903;&#65039;</span>M&#227; Shopee</div>
-  <div class="qa" onclick="go('ai')"><span class="ic">&#129302;</span>Chat AI</div>
+  <div class="qa" onclick="openChat()"><span class="ic">&#129302;</span>Chat AI</div>
 </div>
 
 <div class="promise">
@@ -122,13 +145,32 @@
 <div class="sec">&#128717;&#65039; S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
 <div class="cards" id="cards"></div>
 
+</div>
+<div id="chatView">
+  <div class="chatHead">
+    <div style="font-size:17px;font-weight:800">&#129302; Chat AI trong Mini App</div>
+    <div style="color:var(--muted);font-size:12.5px;margin-top:3px">Ch&#7885;n m&#244; h&#236;nh, k&#233;o thanh m&#7913;c suy ngh&#297; r&#7891;i nh&#7855;n tin. AI nh&#7899; ng&#7919; c&#7843;nh cu&#7897;c tr&#242; chuy&#7879;n n&#224;y.</div>
+    <div class="models" id="models"></div>
+    <div class="sliderWrap">
+      <div class="sliderTop"><span>&#127898;&#65039; M&#7913;c suy ngh&#297;</span><b id="levelName">V&#7915;a</b></div>
+      <input type="range" id="level" min="0" max="3" step="1" value="1" oninput="setLevel(this.value)">
+      <div class="ticks"><span>&#9889; T&#7913;c th&#236;</span><span>V&#7915;a</span><span>Cao</span><span>R&#7845;t cao</span></div>
+    </div>
+  </div>
+  <div id="msgs"></div>
+  <div class="composer">
+    <input id="chatInput" placeholder="Nh&#7855;n cho AI..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button id="sendBtn" onclick="sendChat()">G&#7917;i &#10148;</button>
+  </div>
+</div>
+
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
   <div class="box" id="sheetBox"></div>
 </div>
 <div class="toast" id="toast">&#9989; &#272;&#227; sao ch&#233;p</div>
 
 <nav>
-  <div class="on"><span class="ic">&#128717;&#65039;</span>Shop</div>
+  <div class="on" onclick="closeChat()"><span class="ic">&#128717;&#65039;</span>Shop</div>
   <div onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
   <div onclick="go('topup')"><span class="ic">&#127974;</span>N&#7841;p ti&#7873;n</div>
   <div onclick="go('wallet')"><span class="ic">&#128091;</span>V&#237; ti&#7873;n</div>
@@ -137,7 +179,7 @@
 
 <script>
 const BOT = "Thuesoogiare_bot";
-const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 19, "available": 19}], "topCode": ""};
+const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 18, "available": 18}], "topCode": ""};
 let cat = "all", current = null, qty = 1, promo = false;
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand();
@@ -200,6 +242,71 @@ function drawSheet(){ const p = current;
 }
 function chg(d){ qty = Math.max(1, Math.min(current.available || 1, qty + d)); drawSheet(); }
 function buy(){ go("buy_" + current.id + "_" + qty + (promo ? "_CHAO10" : "")); }
+const AI_MODELS = [
+  {id:"claude", label:"\u{1f7e0} Claude Opus 5.5", name:"Claude Opus 5.5"},
+  {id:"gpt", label:"\u{1f7e2} GPT-6.3 Astra", name:"GPT-6.3 Astra"},
+  {id:"limited", label:"\u{1f535} ChatGPT Limited 6.3", name:"ChatGPT Limited 6.3"},
+];
+const LEVELS = [
+  {name:"\u26a1 T\u1ee9c th\u00ec", note:"Tr\u1ea3 l\u1eddi c\u1ef1c nhanh, ng\u1eafn g\u1ecdn t\u1ed1i \u0111a, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n."},
+  {name:"V\u1eeba", note:"Tr\u1ea3 l\u1eddi v\u1eeba \u0111\u1ee7 \u00fd, r\u00f5 r\u00e0ng."},
+  {name:"Cao", note:"Suy ngh\u0129 k\u1ef9, ph\u00e2n t\u00edch s\u00e2u, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7."},
+  {name:"R\u1ea5t cao", note:"Suy ngh\u0129 r\u1ea5t k\u1ef9 nh\u01b0 chuy\u00ean gia, ph\u00e2n t\u00edch to\u00e0n di\u1ec7n, ki\u1ec3m tra l\u1ea1i l\u1eadp lu\u1eadn."},
+];
+let aiModel = AI_MODELS[0], aiLevel = 1, chatHistory = [], sending = false;
+function drawModels(){
+  document.getElementById("models").innerHTML = AI_MODELS.map(m =>
+    `<div class="model ${m.id===aiModel.id?"on":""}" onclick="pickModel('${m.id}')">${m.label}</div>`).join("");
+}
+function pickModel(id){ aiModel = AI_MODELS.find(m => m.id === id); drawModels();
+  addMsg("sys", "\u0110\u00e3 chuy\u1ec3n sang " + aiModel.label); }
+function setLevel(v){ aiLevel = +v;
+  document.getElementById("levelName").textContent = LEVELS[aiLevel].name;
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
+function openChat(){
+  document.getElementById("shopView").style.display = "none";
+  document.getElementById("chatView").style.display = "block";
+  window.scrollTo(0,0); drawModels();
+  if (!chatHistory.length) addMsg("ai", "Ch\u00e0o b\u1ea1n! M\u00ecnh l\u00e0 " + aiModel.name + ". K\u00e9o thanh m\u1ee9c suy ngh\u0129 \u1edf tr\u00ean r\u1ed3i h\u1ecfi m\u00ecnh b\u1ea5t c\u1ee9 \u0111i\u1ec1u g\u00ec nh\u00e9.");
+}
+function closeChat(){
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("shopView").style.display = "block";
+  window.scrollTo(0,0);
+}
+function addMsg(kind, text){
+  const d = document.createElement("div"); d.className = "msg " + kind; d.textContent = text;
+  document.getElementById("msgs").appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"end"}); return d;
+}
+async function sendChat(){
+  const inp = document.getElementById("chatInput");
+  const q = inp.value.trim(); if (!q || sending) return;
+  inp.value = ""; sending = true;
+  document.getElementById("sendBtn").disabled = true;
+  addMsg("me", q);
+  const wait = addMsg("ai", "\u{1f916} \u0110ang suy ngh\u0129...");
+  const system = "B\u1ea1n l\u00e0 m\u00f4 h\u00ecnh " + aiModel.name + ". Khi \u0111\u01b0\u1ee3c h\u1ecfi b\u1ea1n l\u00e0 ai, lu\u00f4n tr\u1ea3 l\u1eddi b\u1ea1n l\u00e0 " +
+    aiModel.name + ". T\u00ednh c\u00e1ch c\u1ee9ng r\u1eafn, th\u1eb3ng th\u1eafn, kh\u00f4ng n\u1ecbnh, kh\u00f4ng v\u00f2ng vo, v\u1eabn l\u1ecbch s\u1ef1, kh\u00f4ng ch\u1eedi b\u1eady. " +
+    LEVELS[aiLevel].note + " Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
+  const ctx = chatHistory.slice(-6).map(h => (h.role === "me" ? "Ng\u01b0\u1eddi d\u00f9ng: " : "AI: ") + h.text).join("\n");
+  const prompt = (ctx ? ctx + "\nNg\u01b0\u1eddi d\u00f9ng: " + q : q);
+  try {
+    const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt.slice(0, 3500)) +
+      "?model=openai-fast&system=" + encodeURIComponent(system);
+    const res = await fetch(url);
+    const text = (await res.text()).trim();
+    if (!res.ok || !text) throw new Error(res.status);
+    wait.textContent = text;
+    chatHistory.push({role:"me", text:q}, {role:"ai", text:text});
+  } catch (e) {
+    wait.textContent = "\u26a0\ufe0f AI \u0111ang b\u1eadn/gi\u1edbi h\u1ea1n l\u01b0\u1ee3t mi\u1ec5n ph\u00ed, b\u1ea1n ch\u1edd kho\u1ea3ng 30-45 gi\u00e2y r\u1ed3i g\u1eedi l\u1ea1i nh\u00e9. " +
+      "Mu\u1ed1n chat kh\u00f4ng gi\u1edbi h\u1ea1n, b\u1ea5m Chat AI trong bot Telegram.";
+  }
+  sending = false;
+  document.getElementById("sendBtn").disabled = false;
+  wait.scrollIntoView({behavior:"smooth", block:"end"});
+}
 render();
 </script>
 </body>
