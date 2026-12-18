@@ -399,6 +399,11 @@ function voiceInput(){
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function askOnce(system, q, image){
+  if (aiLevel === 3 && !image) {
+    // R\u1ea5t cao = tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c: ngu\u1ed3n nhanh ch\u1ea1y tr\u01b0\u1edbc,
+    // l\u1ed7i m\u1edbi quay v\u1ec1 m\u00e1y ch\u1ee7 AI ri\u00eang nh\u01b0 th\u01b0\u1eddng.
+    try { return await askLlm7(system, q); } catch (e) { /* r\u01a1i xu\u1ed1ng d\u01b0\u1edbi */ }
+  }
   if (AI_BACKEND) {
     try {
       const res = await fetch(AI_BACKEND, {method:"POST",
