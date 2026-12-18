@@ -158,6 +158,10 @@ async function handleChat(request, env, body) {
   const system = String(body.system || "").slice(0, 2000);
   const history = (Array.isArray(body.history) ? body.history : []).slice(-12);
   const maxTokens = Math.min(3000, Math.max(1, Number(body.max_tokens) || 1000));
+  // Hệ số Token theo mức suy nghĩ: Cao x2, Rất cao x5 (tốn gấp 5 lần).
+  const LEVEL_MULT = { 0: 1, 1: 1, 2: 2, 3: 5,
+                       instant: 1, medium: 1, high: 2, xhigh: 5 };
+  const tokenMult = LEVEL_MULT[body.level] || 1;
 
   // Ví Token chỉ bật khi có initData + DB + BOT_TOKEN; còn lại chạy như cũ.
   let walletUser = null;
@@ -167,10 +171,10 @@ async function handleChat(request, env, body) {
     const auth = await authUser(env, body);
     if (auth.error) return json({ error: auth.error }, auth.status);
     walletUser = auth.user;
-    const estimate = Math.ceil(inputChars / 4) + maxTokens;
+    const estimate = (Math.ceil(inputChars / 4) + maxTokens) * tokenMult;
     if (walletUser.balance < estimate)
       return json({ error: "insufficient_tokens", balance: walletUser.balance,
-                    estimate }, 402);
+                    estimate, token_multiplier: tokenMult }, 402);
   }
 
   const messages = [{ role: "system", content: system }];
@@ -197,7 +201,7 @@ async function handleChat(request, env, body) {
   if (!reply) return json({ error: "upstream" }, 502);
 
   if (!walletUser) return json({ reply });
-  let used = Math.max(1, Math.ceil(inputChars / 4) + Math.ceil(reply.length / 4));
+  let used = Math.max(1, Math.ceil(inputChars / 4) + Math.ceil(reply.length / 4)) * tokenMult;
   let upd = await env.DB.prepare(
     "UPDATE users SET balance = balance - ?, total_used = total_used + ? " +
     "WHERE uid = ? AND balance >= ?")
@@ -216,8 +220,9 @@ async function handleChat(request, env, body) {
     .bind(walletUser.uid).first();
   const balance = after ? after.balance : 0;
   await addTx(env.DB, walletUser.uid, -used, "chat",
-              String(body.model || "claude"), balance);
-  return json({ reply, balance, used_tokens: used });
+              String(body.model || "claude") +
+                (tokenMult > 1 ? " x" + tokenMult + " Token" : ""), balance);
+  return json({ reply, balance, used_tokens: used, token_multiplier: tokenMult });
 }
 
 /* ---------- Ví + gift code ---------- */

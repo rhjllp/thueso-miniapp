@@ -1131,10 +1131,10 @@ const AI_MODELS = [
    desc:"Tr\u1ea3 l\u1eddi nhanh, g\u1ecdn cho c\u00e2u h\u1ecfi h\u1eb1ng ng\u00e0y. H\u1ed7 tr\u1ee3 \u0111\u1ecdc \u1ea3nh."},
 ];
 const LEVELS = [
-  {name:"T\u1ee9c th\u00ec", short:"T\u1ee9c th\u00ec", desc:"\u01afu ti\u00ean t\u1ed1c \u0111\u1ed9, \u0111\u00e1p \u00e1n ng\u1eafn g\u1ecdn.", note:"Tr\u1ea3 l\u1eddi c\u1ef1c nhanh, ng\u1eafn g\u1ecdn t\u1ed1i \u0111a, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n.", tokens:400},
-  {name:"V\u1eeba", short:"V\u1eeba", desc:"C\u00e2n b\u1eb1ng t\u1ed1c \u0111\u1ed9 v\u00e0 ch\u1ea5t l\u01b0\u1ee3ng.", note:"Tr\u1ea3 l\u1eddi v\u1eeba \u0111\u1ee7 \u00fd, r\u00f5 r\u00e0ng.", tokens:1000},
-  {name:"Cao", short:"Cao", desc:"Ph\u00e2n t\u00edch k\u1ef9, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7.", note:"Suy ngh\u0129 k\u1ef9, ph\u00e2n t\u00edch s\u00e2u, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7.", tokens:2000},
-  {name:"R\u1ea5t cao", short:"R\u1ea5t cao", desc:"Tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c qua ngu\u1ed3n nhanh.", note:"Tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n.", tokens:1500},
+  {name:"T\u1ee9c th\u00ec", short:"T\u1ee9c th\u00ec", desc:"\u01afu ti\u00ean t\u1ed1c \u0111\u1ed9, \u0111\u00e1p \u00e1n ng\u1eafn g\u1ecdn. Token x1.", mult:1, note:"Tr\u1ea3 l\u1eddi c\u1ef1c nhanh, ng\u1eafn g\u1ecdn t\u1ed1i \u0111a, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n.", tokens:400},
+  {name:"V\u1eeba", short:"V\u1eeba", desc:"C\u00e2n b\u1eb1ng t\u1ed1c \u0111\u1ed9 v\u00e0 ch\u1ea5t l\u01b0\u1ee3ng. Token x1.", mult:1, note:"Tr\u1ea3 l\u1eddi v\u1eeba \u0111\u1ee7 \u00fd, r\u00f5 r\u00e0ng.", tokens:1000},
+  {name:"Cao", short:"Cao", desc:"Ph\u00e2n t\u00edch k\u1ef9, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7. T\u1ed1n Token g\u1ea5p 2 l\u1ea7n (x2).", mult:2, note:"Suy ngh\u0129 k\u1ef9, ph\u00e2n t\u00edch s\u00e2u, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7.", tokens:2000},
+  {name:"R\u1ea5t cao", short:"R\u1ea5t cao", desc:"Tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c qua ngu\u1ed3n nhanh. R\u1ea5t t\u1ed1n Token: g\u1ea5p 5 l\u1ea7n (x5).", mult:5, note:"Tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n.", tokens:1500},
 ];
 const A_SUG = [
   ["Vi\u1ebft v\u00e0 s\u1eeda m\u00e3 ngu\u1ed3n", "Vi\u1ebft gi\u00fap t\u00f4i m\u1ed9t h\u00e0m JavaScript ki\u1ec3m tra s\u1ed1 nguy\u00ean t\u1ed1, k\u00e8m gi\u1ea3i th\u00edch ng\u1eafn."],
@@ -1229,7 +1229,7 @@ function pickModel(id){ aiModel = AI_MODELS.find(m => m.id === id); drawModelHea
 function setLevel(v){ aiLevel = +v;
   document.getElementById("levelBtn").textContent = LEVELS[aiLevel].short + " \u2304";
   const li = document.getElementById("aLevelInfo");
-  if (li) li.textContent = "M\u1ee9c x\u1eed l\u00fd: " + LEVELS[aiLevel].name;
+  if (li) li.textContent = "M\u1ee9c x\u1eed l\u00fd: " + LEVELS[aiLevel].name + (LEVELS[aiLevel].mult > 1 ? " \u00b7 Token x" + LEVELS[aiLevel].mult : "");
   drawModelHead();
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
 function openASheet(html){ document.getElementById("aSheetBody").innerHTML = html;
@@ -1244,7 +1244,7 @@ function openModelSheet(){
       + '<span class="aBadge">' + m.badge + '</span></button>').join(""));
 }
 function openLevelSheet(){
-  openASheet("<h3>M\u1ee9c suy ngh\u0129</h3><div class='aSub'>R\u1ea5t cao = tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c qua ngu\u1ed3n nhanh.</div>"
+  openASheet("<h3>M\u1ee9c suy ngh\u0129</h3><div class='aSub'>R\u1ea5t cao = tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c qua ngu\u1ed3n nhanh, nh\u01b0ng t\u1ed1n Token g\u1ea5p 5 l\u1ea7n (x5). Cao t\u1ed1n g\u1ea5p 2 l\u1ea7n (x2).</div>"
     + LEVELS.map((l, i) =>
       '<button class="aOpt ' + (i===aiLevel?"on":"") + '" onclick="setLevel(' + i + ');closeASheet()">'
       + '<span class="aDot" style="background:var(--c-acc)">' + (i+1) + '</span>'
@@ -1252,7 +1252,7 @@ function openLevelSheet(){
     + '<input type="range" min="0" max="3" step="1" value="' + aiLevel
     + '" style="width:100%;height:44px;accent-color:var(--c-acc)" oninput="setLevel(this.value)">'
     + '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--c-mut)">'
-    + '<span>T\u1ee9c th\u00ec</span><span>V\u1eeba</span><span>Cao</span><span>R\u1ea5t cao</span></div>');
+    + '<span>T\u1ee9c th\u00ec x1</span><span>V\u1eeba x1</span><span>Cao x2</span><span>R\u1ea5t cao x5</span></div>');
 }
 function openThemeSheet(){
   const th = document.getElementById("chatView").dataset.theme;
@@ -1310,7 +1310,7 @@ function msgHtml(m, i, total){
     + '<b>' + esc(m.model || "ASTRAL AI") + '</b><span>\u00b7 ' + esc(m.level || "") + '</span></div>'
     + '<div class="aBody">' + md(m.text) + '</div>'
     + '<div class="aMeta">' + esc(m.time || "") + ' \u00b7 th\u1eddi gian tr\u1ea3 l\u1eddi ' + (m.secs ?? "\u2014")
-    + ' gi\u00e2y \u00b7 ' + (m.used ? "\u0111\u00e3 d\u00f9ng " + m.used + " Token"
+    + ' gi\u00e2y \u00b7 ' + (m.used ? "\u0111\u00e3 d\u00f9ng " + m.used + " Token" + (m.mult > 1 ? " (x" + m.mult + ")" : "")
       : "\u01b0\u1edbc t\u00ednh ~" + (m.tokens ?? "\u2014") + " Token \u0111\u00e3 d\u00f9ng") + '</div>'
     + '<div class="aActs"><button onclick="copyMsg(this,' + i + ')">Sao ch\u00e9p</button>'
     + (last ? '<button onclick="regen()">T\u1ea1o l\u1ea1i</button>' : "") + '</div></div>';
@@ -1445,7 +1445,7 @@ async function askOnce(system, q, image){
         throw {code: "insufficient_tokens", balance: data.balance};
       if (res.ok && data.reply) {
         if (data.balance !== undefined) {
-          lastChatMeta = {balance: data.balance, used: data.used_tokens};
+          lastChatMeta = {balance: data.balance, used: data.used_tokens, mult: data.token_multiplier || 1};
           if (walletState) walletState.balance = data.balance;
           else walletState = {balance: data.balance, total_used: 0, transactions: []};
           drawTokenChip();
@@ -1544,7 +1544,7 @@ async function runAi(q, image){
     clearInterval(iv); think.remove();
     const c = curConv();
     c.msgs.push({role:"ai", text:text, model:aiModel.name, level:LEVELS[aiLevel].name,
-      used: lastChatMeta ? lastChatMeta.used : null,
+      used: lastChatMeta ? lastChatMeta.used : null, mult: lastChatMeta ? lastChatMeta.mult : 1,
       secs:secs, tokens:Math.max(1, Math.round((q.length + text.length) / 4)),
       time:new Date().toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit", second:"2-digit"})});
     chatHistory.push({role:"ai", text:text});
