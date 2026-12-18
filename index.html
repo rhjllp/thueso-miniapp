@@ -129,6 +129,11 @@
   .sendBtn{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;color:#fff;
     background:var(--blue);font-size:17px;display:grid;place-items:center}
   .sendBtn:disabled{opacity:.45}
+  .imgPrev{display:none;position:relative;width:76px;margin:2px 0 8px 4px}
+  .imgPrev img{width:76px;height:76px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+  .imgPrev button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;
+    border:0;background:#0d0d0d;color:#fff;font-size:13px;cursor:pointer}
+  .msg img{max-width:220px;border-radius:16px;display:block;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -188,9 +193,12 @@
       <div class="ticks"><span>&#9889; T&#7913;c th&#236;</span><span>V&#7915;a</span><span>Cao</span><span>R&#7845;t cao</span></div>
     </div>
     <div class="composer">
+      <div class="imgPrev" id="imgPrev"><img id="imgThumb" alt="">
+        <button onclick="clearImage()">&#10005;</button></div>
       <textarea id="chatInput" rows="1" placeholder="H&#7887;i AI..."></textarea>
+      <input type="file" id="imgFile" accept="image/*" style="display:none" onchange="pickImage(this)">
       <div class="composerBar">
-        <button class="cbtn" onclick="toast('&#128206; G&#7917;i &#7843;nh/file trong bot Telegram nh&#233;')">&#65291;</button>
+        <button class="cbtn" onclick="document.getElementById('imgFile').click()">&#65291;</button>
         <button class="levelBtn" id="levelBtn" onclick="toggleLevel()">V&#7915;a&#8964;</button>
         <button class="cbtn" onclick="voiceInput()">&#127897;&#65039;</button>
         <button class="sendBtn" id="sendBtn" onclick="sendChat()">&#8593;</button>
@@ -330,7 +338,27 @@ const LEVELS = [
   {name:"Cao", short:"Cao", note:"Suy ngh\u0129 k\u1ef9, ph\u00e2n t\u00edch s\u00e2u, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7.", tokens:2000},
   {name:"R\u1ea5t cao", short:"R\u1ea5t cao", note:"Suy ngh\u0129 r\u1ea5t k\u1ef9 nh\u01b0 chuy\u00ean gia, ph\u00e2n t\u00edch to\u00e0n di\u1ec7n, ki\u1ec3m tra l\u1ea1i l\u1eadp lu\u1eadn.", tokens:3000},
 ];
-let aiModel = AI_MODELS[0], aiLevel = 1, chatHistory = [], sending = false;
+let aiModel = AI_MODELS[0], aiLevel = 1, chatHistory = [], sending = false, pendingImage = null;
+function pickImage(input){
+  const f = input.files && input.files[0]; input.value = "";
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    pendingImage = c.toDataURL("image/jpeg", 0.85);
+    document.getElementById("imgThumb").src = pendingImage;
+    document.getElementById("imgPrev").style.display = "block";
+    document.getElementById("chatInput").placeholder = "H\u1ecfi v\u1ec1 \u1ea3nh n\u00e0y...";
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+}
+function clearImage(){ pendingImage = null;
+  document.getElementById("imgPrev").style.display = "none";
+  document.getElementById("chatInput").placeholder = "H\u1ecfi AI..."; }
 function drawModels(){
   document.getElementById("models").innerHTML = AI_MODELS.map(m =>
     `<div class="model ${m.id===aiModel.id?"on":""}" onclick="pickModel('${m.id}')">${m.label}</div>`).join("");
@@ -369,16 +397,30 @@ function voiceInput(){
     e.results[0][0].transcript; };
   r.start(); toast("\u{1f399}\ufe0f \u0110ang nghe...");
 }
-async function askBackend(system, q){
+async function askBackend(system, q, image){
   if (AI_BACKEND) {
     const res = await fetch(AI_BACKEND, {method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({model: aiModel.id, level: aiLevel,
         system: system, history: chatHistory.slice(-12), prompt: q,
-        max_tokens: LEVELS[aiLevel].tokens})});
+        image: image || null, max_tokens: LEVELS[aiLevel].tokens})});
     const data = await res.json();
     if (!res.ok || !data.reply) throw new Error(res.status);
     return data.reply;
+  }
+  if (image) {
+    const res = await fetch("https://text.pollinations.ai/openai", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({model:"openai-fast", messages:[
+        {role:"system", content:system},
+        {role:"user", content:[
+          {type:"text", text:q},
+          {type:"image_url", image_url:{url:image}}]}]})});
+    const data = await res.json().catch(() => ({}));
+    const text = data && data.choices && data.choices[0] &&
+      data.choices[0].message && data.choices[0].message.content;
+    if (!res.ok || !text) throw new Error(res.status);
+    return text.trim();
   }
   const ctx = chatHistory.slice(-6)
     .map(h => (h.role === "me" ? "Ng\u01b0\u1eddi d\u00f9ng: " : "AI: ") + h.text).join("\n");
@@ -392,17 +434,21 @@ async function askBackend(system, q){
 }
 async function sendChat(){
   const inp = document.getElementById("chatInput");
-  const q = inp.value.trim(); if (!q || sending) return;
+  const q = inp.value.trim() || (pendingImage ? "H\u00e3y xem v\u00e0 m\u00f4 t\u1ea3 \u1ea3nh n\u00e0y." : "");
+  if (!q || sending) return;
+  const image = pendingImage; clearImage();
   inp.value = ""; sending = true;
   document.getElementById("sendBtn").disabled = true;
   document.getElementById("levelPop").classList.remove("open");
-  addMsg("me", q);
+  const mine = addMsg("me", q);
+  if (image) { const im = document.createElement("img"); im.src = image;
+    mine.prepend(im); }
   const wait = addMsg("ai", "\u0110ang suy ngh\u0129...");
   const system = "B\u1ea1n l\u00e0 m\u00f4 h\u00ecnh " + aiModel.name + ". Khi \u0111\u01b0\u1ee3c h\u1ecfi b\u1ea1n l\u00e0 ai, lu\u00f4n tr\u1ea3 l\u1eddi b\u1ea1n l\u00e0 " +
     aiModel.name + ". T\u00ednh c\u00e1ch c\u1ee9ng r\u1eafn, th\u1eb3ng th\u1eafn, kh\u00f4ng n\u1ecbnh, kh\u00f4ng v\u00f2ng vo, v\u1eabn l\u1ecbch s\u1ef1, kh\u00f4ng ch\u1eedi b\u1eady. " +
     LEVELS[aiLevel].note + " Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
   try {
-    const text = await askBackend(system, q);
+    const text = await askBackend(system, q, image);
     wait.textContent = text;
     chatHistory.push({role:"me", text:q}, {role:"ai", text:text});
   } catch (e) {
