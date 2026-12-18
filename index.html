@@ -716,6 +716,10 @@ async function buy(){
 /* ---- M\u00e0n h\u00ecnh trong app: thu\u00ea s\u1ed1 / l\u1ecbch s\u1eed / Shopee / v\u00ed / c\u00e1 nh\u00e2n ---- */
 let vndBal = null, svcList = [], rentPoll = null, rentTick = null,
     topupPoll = null, shopeeTab = "new", topupAmt = 50000;
+// Ch\u1edd n\u1ea1p ti\u1ec1n: m\u1ed1c s\u1ed1 d\u01b0 khi m\u1edf V\u00ed/QR hi\u1ec7n, \u0111\u1ec3 ph\u00e1t hi\u1ec7n ti\u1ec1n v\u00e0o k\u1ec3 c\u1ea3
+// khi bot \u0111\u00e3 c\u1ed9ng tr\u01b0\u1edbc (claim chung) khi\u1ebfn /topup/check kh\u00f4ng th\u1ea5y giao d\u1ecbch m\u1edbi.
+let topupBaseBal = null, topupWaiting = false, topupCelebrated = "",
+    topupChecking = false;
 function clearAppTimers(){
   [rentPoll, rentTick, topupPoll].forEach(t => { if (t) clearInterval(t); });
   rentPoll = rentTick = topupPoll = null;
@@ -1036,7 +1040,8 @@ async function openWallet(focusTopup){
     const el = document.getElementById("topupSec");
     if (el) el.scrollIntoView({behavior: "smooth"});
   }
-  topupPoll = setInterval(() => checkTopup(false), 15000);
+  if (topupBaseBal === null) topupBaseBal = w.balance;
+  topupPoll = setInterval(() => checkTopup(false), 5000);
 }
 function setTopupAmt(a){ topupAmt = a; openWallet(true); }
 function customTopupAmt(){
@@ -1069,23 +1074,85 @@ function drawQr(){
     row("S\u1ed1 ti\u1ec1n", fmt(topupAmt), String(topupAmt)) +
     row("N\u1ed9i dung", des, des) + '</div>' +
     '<p style="color:var(--muted);font-size:13px;text-align:left">Gi\u1eef nguy\u00ean n\u1ed9i dung chuy\u1ec3n kho\u1ea3n \u0111\u1ec3 ti\u1ec1n t\u1ef1 v\u00e0o v\u00ed trong ~30 gi\u00e2y.</p>' +
-    '<button class="buy" id="checkTopupBtn" onclick="checkTopup(true)">T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra</button></div>';
+    '<button class="buy" id="checkTopupBtn" onclick="checkTopup(true)">T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra</button>' +
+    '<p id="topupStatus" style="color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0">' +
+    (topupWaiting ? "\u0110ang ch\u1edd ti\u1ec1n v\u00e0o... app t\u1ef1 ki\u1ec3m tra m\u1ed7i 5 gi\u00e2y, b\u1ea1n kh\u00f4ng c\u1ea7n b\u1ea5m l\u1ea1i."
+                  : "Chuy\u1ec3n kho\u1ea3n xong app s\u1ebd t\u1ef1 ki\u1ec3m tra v\u00e0 b\u00e1o ngay khi ti\u1ec1n v\u00e0o v\u00ed.") +
+    '</p></div>';
+}
+function topupStatus(text){
+  const el = document.getElementById("topupStatus");
+  if (el) el.textContent = text;
+}
+function celebrateTopup(amount, balance){
+  const key = amount + ":" + balance;
+  if (topupCelebrated === key) return;
+  topupCelebrated = key;
+  topupWaiting = false;
+  topupBaseBal = balance;
+  vndBal = balance; drawVndChip();
+  toast("\u{1f389} \u0110\u00e3 nh\u1eadn \u0111\u01b0\u1ee3c +" + fmt(amount));
+  openWallet(false); // c\u1eadp nh\u1eadt s\u1ed1 d\u01b0 + giao d\u1ecbch g\u1ea7n nh\u1ea5t ngay
+  const old = document.getElementById("topupCongrats");
+  if (old) old.remove();
+  const box = document.createElement("div");
+  box.id = "topupCongrats";
+  box.setAttribute("role", "dialog");
+  box.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;" +
+    "align-items:center;justify-content:center;padding:20px;" +
+    "background:rgba(15,23,42,.45)";
+  box.innerHTML =
+    '<div style="background:var(--card,#fff);color:var(--text,#111);border-radius:24px;' +
+    'padding:26px 22px;max-width:360px;width:100%;text-align:center;' +
+    'box-shadow:0 18px 50px rgba(0,0,0,.25)">' +
+    '<div style="font-size:44px;line-height:1">\u{1f389}</div>' +
+    '<h3 style="margin:12px 0 8px;font-size:21px">Ch\u00fac m\u1eebng! \u0110\u00e3 nh\u1eadn \u0111\u01b0\u1ee3c +' +
+    fmt(amount) + '</h3>' +
+    '<p style="margin:0;color:var(--muted);line-height:1.55">S\u1ed1 d\u01b0 m\u1edbi: <b>' +
+    fmt(balance) + '</b><br>C\u1ea3m \u01a1n b\u1ea1n \u0111\u00e3 n\u1ea1p ti\u1ec1n!</p>' +
+    '<button class="buy" style="margin-top:18px" ' +
+    'onclick="document.getElementById(\'topupCongrats\').remove();openRent()">Thu\u00ea s\u1ed1 ngay</button>' +
+    '<button class="buy buy2" style="margin-top:10px" ' +
+    'onclick="document.getElementById(\'topupCongrats\').remove()">\u0110\u00f3ng</button></div>';
+  document.body.appendChild(box);
 }
 async function checkTopup(manual){
+  if (topupChecking) return;
+  topupChecking = true;
   const btn = document.getElementById("checkTopupBtn");
-  if (manual && btn) { btn.disabled = true; btn.textContent = "\u0110ang ki\u1ec3m tra..."; }
-  const r = await appPost("/topup/check");
-  if (manual && btn && document.body.contains(btn)) {
-    btn.disabled = false; btn.textContent = "T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra"; }
-  if (!r.ok) {
-    if (manual) toast("Ch\u01b0a ki\u1ec3m tra \u0111\u01b0\u1ee3c: " + errText(r));
-    return;
+  if (manual) {
+    topupWaiting = true;
+    if (topupBaseBal === null && vndBal !== null) topupBaseBal = vndBal;
+    if (btn) { btn.disabled = true; btn.textContent = "\u0110ang ki\u1ec3m tra..."; }
+    topupStatus("\u0110ang ch\u1edd ti\u1ec1n v\u00e0o... app t\u1ef1 ki\u1ec3m tra m\u1ed7i 5 gi\u00e2y, b\u1ea1n kh\u00f4ng c\u1ea7n b\u1ea5m l\u1ea1i.");
   }
-  if (r.data.balance !== undefined) { vndBal = r.data.balance; drawVndChip(); }
-  if (r.data.credited > 0) {
-    toast("\u{1f389} N\u1ea1p th\u00e0nh c\u00f4ng " + fmt(r.data.credited));
-    openWallet(false);
-  } else if (manual) toast("Ch\u01b0a th\u1ea5y ti\u1ec1n v\u00e0o, ch\u1edd th\u00eam \u00edt gi\u00e2y r\u1ed3i th\u1eed l\u1ea1i");
+  try {
+    const r = await appPost("/topup/check");
+    if (!r.ok) {
+      if (manual) topupStatus("Ch\u01b0a ki\u1ec3m tra \u0111\u01b0\u1ee3c l\u00fac n\u00e0y, app s\u1ebd t\u1ef1 th\u1eed l\u1ea1i sau \u00edt gi\u00e2y.");
+      return;
+    }
+    const balance = r.data.balance !== undefined ? r.data.balance : vndBal;
+    if (balance !== null && balance !== undefined) { vndBal = balance; drawVndChip(); }
+    // App t\u1ef1 c\u1ed9ng \u0111\u01b0\u1ee3c giao d\u1ecbch m\u1edbi:
+    if (r.data.credited > 0) { celebrateTopup(r.data.credited, balance); return; }
+    // Bot \u0111\u00e3 c\u1ed9ng tr\u01b0\u1edbc (claim chung): s\u1ed1 d\u01b0 t\u0103ng so v\u1edbi m\u1ed1c b\u1eaft \u0111\u1ea7u ch\u1edd.
+    if (topupBaseBal !== null && balance !== null && balance !== undefined) {
+      const diff = balance - topupBaseBal;
+      if (diff > 0 && (diff >= topupAmt || Math.abs(diff - topupAmt) <= 1000 ||
+          (topupWaiting && diff >= 10000))) {
+        celebrateTopup(diff, balance); return;
+      }
+      if (diff < 0) topupBaseBal = balance; // \u0111\u00e3 ti\u00eau ti\u1ec1n, \u0111\u1eb7t l\u1ea1i m\u1ed1c
+    }
+    if (manual)
+      topupStatus("Ch\u01b0a th\u1ea5y ti\u1ec1n v\u00e0o, b\u1ea1n ch\u1edd th\u00eam \u00edt gi\u00e2y nh\u00e9. App \u0111ang t\u1ef1 ki\u1ec3m tra m\u1ed7i 5 gi\u00e2y.");
+  } finally {
+    topupChecking = false;
+    const b = document.getElementById("checkTopupBtn");
+    if (b && document.body.contains(b)) {
+      b.disabled = false; b.textContent = "T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra"; }
+  }
 }
 
 /* C\u00e1 nh\u00e2n + h\u1ed7 tr\u1ee3 (trong app) */
