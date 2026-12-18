@@ -118,7 +118,20 @@
   .aModelBtn .mt{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aModelBtn .ms{font-size:11px;color:var(--c-mut);white-space:nowrap}
   .aLeft{margin-left:auto;font-size:11.5px;color:var(--c-mut);border:1px solid var(--c-line);
-    border-radius:999px;padding:6px 10px;white-space:nowrap}
+    border-radius:999px;padding:8px 11px;white-space:nowrap;cursor:pointer;background:transparent;
+    font-family:inherit;min-height:38px}
+  .aField{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--c-line);
+    background:var(--c-bg);color:var(--c-text);font-size:15px;margin:6px 0 10px;font-family:inherit;outline:none}
+  .aField:focus{border-color:var(--c-acc)}
+  .aBtn{width:100%;min-height:50px;border:0;border-radius:15px;background:var(--c-acc);color:#fff;
+    font-weight:750;font-size:15px;cursor:pointer;font-family:inherit;margin:4px 0}
+  .aBtn2{background:transparent;color:var(--c-text);border:1px solid var(--c-line)}
+  .aGrid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .aTx{display:flex;justify-content:space-between;gap:10px;padding:10px 0;
+    border-top:1px solid var(--c-line);font-size:13px}
+  .aTx .mut{color:var(--c-mut);font-size:11.5px}
+  .aBal{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .aBal small{font-size:14px;color:var(--c-mut);font-weight:650}
   .aLeft b{color:var(--c-acc)}
   #aScroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
   .aGreet{text-align:center;padding:9vh 8px 20px;animation:aUp .5s ease both}
@@ -228,7 +241,7 @@
   .aConv .del{border:0;background:transparent;color:var(--c-mut);width:38px;height:38px;
     cursor:pointer;font-size:15px;flex:0 0 38px}
   .aEmpty{color:var(--c-mut);font-size:13px;text-align:center;padding:26px 8px;line-height:1.6}
-  @media (max-width:480px){.aLeft{display:none!important}.aSug{grid-template-columns:1fr 1fr}}
+  @media (max-width:480px){.aSug{grid-template-columns:1fr 1fr}.aModelBtn .ms{display:none}.aIcon{width:40px;height:40px;flex-basis:40px}.aLeft{font-size:11px;padding:7px 9px}}
   @media (prefers-reduced-motion:reduce){
     #chatView *,#chatView *::before{animation:none!important;transition:none!important}}
 </style>
@@ -283,7 +296,8 @@
       <span class="ms" id="aModelSub">ASTRAL AI &#183; Ph&#226;n t&#237;ch s&#226;u</span></span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <span class="aLeft" id="aLeft" style="display:none"></span>
+    <button class="aLeft" id="aLeft" style="display:none" onclick="openWalletSheet()"></button>
+    <button class="aIcon" id="aAdminBtn" style="display:none" onclick="openAdminSheet()" aria-label="Admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></button>
     <button class="aIcon" onclick="openThemeSheet()" aria-label="Giao di&#7879;n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
     <button class="aIcon" onclick="newConv()" aria-label="Tr&#242; chuy&#7879;n m&#7899;i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
@@ -623,7 +637,8 @@ function msgHtml(m, i, total){
     + '<b>' + esc(m.model || "ASTRAL AI") + '</b><span>\u00b7 ' + esc(m.level || "") + '</span></div>'
     + '<div class="aBody">' + md(m.text) + '</div>'
     + '<div class="aMeta">' + esc(m.time || "") + ' \u00b7 tr\u1ea3 l\u1eddi trong ' + (m.secs ?? "\u2014")
-    + ' gi\u00e2y \u00b7 ~' + (m.tokens ?? "\u2014") + ' token (\u01b0\u1edbc t\u00ednh)</div>'
+    + ' gi\u00e2y \u00b7 ' + (m.used ? "-" + m.used + " Token"
+      : "~" + (m.tokens ?? "\u2014") + " token (\u01b0\u1edbc t\u00ednh)") + '</div>'
     + '<div class="aActs"><button onclick="copyMsg(this,' + i + ')">Sao ch\u00e9p</button>'
     + (last ? '<button onclick="regen()">T\u1ea1o l\u1ea1i</button>' : "") + '</div></div>';
 }
@@ -673,7 +688,13 @@ function initAstral(){
     name = tg.initDataUnsafe.user.first_name || "";
   document.getElementById("aHello").textContent =
     part + (name ? ", " + name : "") + ". H\u00f4m nay ch\u00fang ta s\u1ebd t\u1ea1o ra \u0111i\u1ec1u g\u00ec?";
-  if (u && u.ai_left !== undefined && u.ai_left !== null) {
+  if (u && String(u.uid) === "9178696952")
+    document.getElementById("aAdminBtn").style.display = "grid";
+  if (tgInitData()) {
+    const el = document.getElementById("aLeft");
+    el.innerHTML = "\u25c8 <b>Token</b>"; el.style.display = "block";
+    loadWallet();
+  } else if (u && u.ai_left !== undefined && u.ai_left !== null) {
     const el = document.getElementById("aLeft");
     el.innerHTML = "C\u00f2n <b>" + u.ai_left + "</b> l\u01b0\u1ee3t AI";
     document.querySelector(".aBrand").textContent =
@@ -694,8 +715,41 @@ function initAstral(){
   syncSend();
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let walletState = null, lastChatMeta = null;
+function tgInitData(){ return (tg && tg.initData) || ""; }
+const fmtNum = n => (+n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+function drawTokenChip(){
+  const el = document.getElementById("aLeft");
+  if (walletState) {
+    el.innerHTML = "\u25c8 <b>" + fmtNum(walletState.balance) + "</b> Token";
+    el.style.display = "block";
+  }
+}
+async function apiPost(path, body, adminSecret){
+  const headers = {"Content-Type":"application/json"};
+  if (adminSecret) headers["X-Admin-Secret"] = adminSecret;
+  const res = await fetch(AI_BACKEND + path, {method:"POST", headers:headers,
+    body: JSON.stringify(body || {})});
+  const data = await res.json().catch(() => ({}));
+  return {ok: res.ok, status: res.status, data: data};
+}
+async function loadWallet(){
+  if (!AI_BACKEND || !tgInitData()) return null;
+  try {
+    const r = await apiPost("/wallet", {initData: tgInitData()});
+    if (r.ok && r.data.balance !== undefined) {
+      walletState = r.data; drawTokenChip(); return walletState;
+    }
+  } catch (e) {}
+  // M\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn v\u00ed: quay v\u1ec1 hi\u1ec7n l\u01b0\u1ee3t AI \u0111\u1ed3ng b\u1ed9 t\u1eeb bot.
+  const u = userData(), el = document.getElementById("aLeft");
+  if (u && u.ai_left !== undefined && u.ai_left !== null)
+    el.innerHTML = "C\u00f2n <b>" + u.ai_left + "</b> l\u01b0\u1ee3t AI";
+  else el.style.display = "none";
+  return null;
+}
 async function askOnce(system, q, image){
-  if (aiLevel === 3 && !image) {
+  if (aiLevel === 3 && !image && !tgInitData()) {
     // R\u1ea5t cao = tr\u1ea3 l\u1eddi ngay l\u1eadp t\u1ee9c: ngu\u1ed3n nhanh ch\u1ea1y tr\u01b0\u1edbc,
     // l\u1ed7i m\u1edbi quay v\u1ec1 m\u00e1y ch\u1ee7 AI ri\u00eang nh\u01b0 th\u01b0\u1eddng.
     try { return await askLlm7(system, q); } catch (e) { /* r\u01a1i xu\u1ed1ng d\u01b0\u1edbi */ }
@@ -706,9 +760,20 @@ async function askOnce(system, q, image){
         headers:{"Content-Type":"application/json"},
         body: JSON.stringify({model: aiModel.id, level: aiLevel,
           system: system, history: chatHistory.slice(-12), prompt: q,
-          image: image || null, max_tokens: LEVELS[aiLevel].tokens})});
+          image: image || null, max_tokens: LEVELS[aiLevel].tokens,
+          initData: tgInitData() || undefined})});
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.reply) return data.reply;
+      if (res.status === 402 && data.error === "insufficient_tokens")
+        throw {code: "insufficient_tokens", balance: data.balance};
+      if (res.ok && data.reply) {
+        if (data.balance !== undefined) {
+          lastChatMeta = {balance: data.balance, used: data.used_tokens};
+          if (walletState) walletState.balance = data.balance;
+          else walletState = {balance: data.balance, total_used: 0, transactions: []};
+          drawTokenChip();
+        }
+        return data.reply;
+      }
     } catch (e) { /* Worker ch\u01b0a c\u00f3 secret/l\u1ed7i: r\u01a1i xu\u1ed1ng ngu\u1ed3n free */ }
   }
   if (image) {
@@ -757,6 +822,7 @@ async function askBackend(system, q, image, onWait){
   for (let attempt = 0; attempt < 4; attempt++) {
     try { return await askOnce(system, q, image); }
     catch (e) {
+      if (e && e.code === "insufficient_tokens") throw e;
       lastErr = e;
       if (!image && attempt === 0) {
         try { return await askLlm7(system, q); } catch (e2) { lastErr = e2; }
@@ -785,6 +851,7 @@ async function runAi(q, image){
     + '<span class="aTimer" id="aTimer">0.0s</span></div>';
   msgsEl.appendChild(think);
   const sc = document.getElementById("aScroll"); sc.scrollTop = sc.scrollHeight;
+  lastChatMeta = null;
   const t0 = Date.now();
   const iv = setInterval(() => { const el = document.getElementById("aTimer");
     if (el) el.textContent = fmtSecs((Date.now() - t0) / 1000); }, 100);
@@ -799,12 +866,38 @@ async function runAi(q, image){
     clearInterval(iv); think.remove();
     const c = curConv();
     c.msgs.push({role:"ai", text:text, model:aiModel.name, level:LEVELS[aiLevel].name,
+      used: lastChatMeta ? lastChatMeta.used : null,
       secs:secs, tokens:Math.max(1, Math.round((q.length + text.length) / 4)),
       time:new Date().toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit", second:"2-digit"})});
     chatHistory.push({role:"ai", text:text});
     saveConvs(); renderMsgs();
   } catch (e) {
     clearInterval(iv); think.remove();
+    if (e && e.code === "insufficient_tokens") {
+      // H\u1ebft Token: gi\u1eef nguy\u00ean n\u1ed9i dung \u0111\u00e3 nh\u1eadp \u0111\u1ec3 g\u1eedi l\u1ea1i sau khi n\u1ea1p.
+      const c = curConv();
+      if (c && c.msgs.length && c.msgs[c.msgs.length-1].role === "me") c.msgs.pop();
+      if (chatHistory.length && chatHistory[chatHistory.length-1].role === "me")
+        chatHistory.pop();
+      saveConvs(); renderMsgs();
+      const inp = document.getElementById("chatInput");
+      inp.value = q; autoGrow();
+      if (image) { pendingImage = image;
+        document.getElementById("imgThumb").src = image;
+        document.getElementById("imgPrev").style.display = "block"; }
+      syncSend();
+      if (walletState && e.balance !== undefined) {
+        walletState.balance = e.balance; drawTokenChip();
+      }
+      openASheet("<h3>H\u1ebft Token kh\u1ea3 d\u1ee5ng</h3>"
+        + "<div class='aSub'>S\u1ed1 d\u01b0 hi\u1ec7n t\u1ea1i: <b>" + fmtNum(e.balance ?? 0)
+        + " Token</b>. N\u1ea1p th\u00eam ho\u1eb7c nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng \u0111\u1ec3 ti\u1ebfp t\u1ee5c, "
+        + "n\u1ed9i dung b\u1ea1n v\u1eeba nh\u1eadp v\u1eabn \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean.</div>"
+        + '<button class="aBtn" onclick="go(\'topup\')">N\u1ea1p ti\u1ec1n qua bot</button>'
+        + '<button class="aBtn aBtn2" onclick="openWalletSheet()">Nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng</button>'
+        + '<button class="aBtn aBtn2" onclick="closeASheet()">\u0110\u1ec3 sau</button>');
+      return;
+    }
     addSys("\u0110\u00e3 t\u1ef1 g\u1eedi l\u1ea1i nhi\u1ec1u l\u1ea7n m\u00e0 ngu\u1ed3n AI v\u1eabn gi\u1edbi h\u1ea1n. B\u1ea1n g\u1eedi l\u1ea1i sau \u00edt ph\u00fat, "
       + "ho\u1eb7c h\u1ecfi trong bot Telegram nh\u00e9.");
   }
@@ -837,6 +930,131 @@ async function regen(){
   sending = true; syncSend();
   await runAi(lastMe.text, null);
   sending = false; syncSend();
+}
+const TX_LABEL = {welcome:"Token ch\u00e0o m\u1eebng", chat:"H\u1ecfi AI", gift:"M\u00e3 qu\u00e0 t\u1eb7ng",
+  admin:"Qu\u1ea3n tr\u1ecb vi\u00ean"};
+async function openWalletSheet(){
+  if (!tgInitData()) {
+    openASheet("<h3>V\u00ed Token</h3><div class='aSub'>M\u1edf Mini App t\u1eeb bot Telegram "
+      + "\u0111\u1ec3 xem v\u00ed Token c\u1ee7a b\u1ea1n.</div>"
+      + '<button class="aBtn aBtn2" onclick="closeASheet()">\u0110\u00f3ng</button>');
+    return;
+  }
+  openASheet("<h3>V\u00ed Token</h3><div class='aSub'>\u0110ang t\u1ea3i s\u1ed1 d\u01b0...</div>");
+  const w = await loadWallet();
+  if (!w) {
+    openASheet("<h3>V\u00ed Token</h3><div class='aSub'>M\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn v\u00ed Token. "
+      + "Chat AI v\u1eabn d\u00f9ng l\u01b0\u1ee3t AI \u0111\u1ed3ng b\u1ed9 t\u1eeb bot.</div>"
+      + '<button class="aBtn aBtn2" onclick="closeASheet()">\u0110\u00f3ng</button>');
+    return;
+  }
+  const txs = (w.transactions || []).slice(0, 10).map(t =>
+    '<div class="aTx"><span>' + esc(TX_LABEL[t.kind] || t.kind)
+    + (t.reason ? ' <span class="mut">\u00b7 ' + esc(t.reason) + '</span>' : "")
+    + '<br><span class="mut">' + new Date(t.created_at * 1000)
+      .toLocaleString("vi-VN") + '</span></span>'
+    + '<b style="color:' + (t.amount >= 0 ? "var(--c-acc2)" : "var(--c-mut)") + '">'
+    + (t.amount >= 0 ? "+" : "-") + fmtNum(Math.abs(t.amount)) + '</b></div>').join("");
+  openASheet("<h3>V\u00ed Token</h3><div class='aSub'>UID " + esc(w.uid)
+    + " \u00b7 \u0111\u00e3 d\u00f9ng " + fmtNum(w.total_used || 0) + " Token</div>"
+    + '<div class="aBal">\u25c8 ' + fmtNum(w.balance) + ' <small>Token</small></div>'
+    + '<input class="aField" id="giftCode" placeholder="Nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng" '
+    + 'style="text-transform:uppercase">'
+    + '<button class="aBtn" onclick="redeemGift()">Nh\u1eadn m\u00e3 qu\u00e0 t\u1eb7ng</button>'
+    + '<button class="aBtn aBtn2" onclick="go(\'topup\')">N\u1ea1p ti\u1ec1n qua bot</button>'
+    + "<h3 style='margin-top:16px'>Giao d\u1ecbch g\u1ea7n nh\u1ea5t</h3>"
+    + (txs || '<div class="aEmpty">Ch\u01b0a c\u00f3 giao d\u1ecbch n\u00e0o.</div>'));
+}
+async function redeemGift(){
+  const code = document.getElementById("giftCode").value.trim().toUpperCase();
+  if (!code) { toast("Nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng tr\u01b0\u1edbc nh\u00e9"); return; }
+  const r = await apiPost("/gift/redeem", {initData: tgInitData(), code: code})
+    .catch(() => null);
+  if (r && r.ok) {
+    toast("\u{1f381} Nh\u1eadn +" + fmtNum(r.data.amount) + " Token");
+    await loadWallet(); openWalletSheet(); return;
+  }
+  const err = r && r.data && r.data.error;
+  toast({gift_not_found:"M\u00e3 kh\u00f4ng t\u1ed3n t\u1ea1i", gift_expired:"M\u00e3 \u0111\u00e3 h\u1ebft h\u1ea1n",
+    gift_exhausted:"M\u00e3 \u0111\u00e3 h\u1ebft l\u01b0\u1ee3t", gift_already_used:"B\u1ea1n \u0111\u00e3 d\u00f9ng m\u00e3 n\u00e0y r\u1ed3i",
+    gift_empty:"Nh\u1eadp m\u00e3 qu\u00e0 t\u1eb7ng tr\u01b0\u1edbc nh\u00e9"}[err] || "Kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c m\u00e3, th\u1eed l\u1ea1i sau");
+}
+function adminSecret(){
+  try { return localStorage.getItem("astral_admin_secret") || ""; } catch (e) { return ""; }
+}
+function openAdminSheet(){
+  openASheet("<h3>Qu\u1ea3n tr\u1ecb v\u00ed Token</h3>"
+    + "<div class='aSub'>Nh\u1eadp ADMIN_SECRET \u0111\u00e3 \u0111\u1eb7t tr\u00ean Cloudflare. "
+    + "Ch\u1ec9 l\u01b0u tr\u00ean m\u00e1y n\u00e0y.</div>"
+    + '<input class="aField" id="admSecret" type="password" placeholder="ADMIN_SECRET" value="'
+    + esc(adminSecret()) + '">'
+    + '<button class="aBtn" onclick="saveAdminSecret()">L\u01b0u v\u00e0 t\u1ea3i danh s\u00e1ch ng\u01b0\u1eddi d\u00f9ng</button>'
+    + '<div id="admBody"></div>');
+  if (adminSecret()) loadAdminUsers();
+}
+function saveAdminSecret(){
+  const v = document.getElementById("admSecret").value.trim();
+  try { localStorage.setItem("astral_admin_secret", v); } catch (e) {}
+  loadAdminUsers();
+}
+async function loadAdminUsers(){
+  const box = document.getElementById("admBody"); if (!box) return;
+  box.innerHTML = "<div class='aSub'>\u0110ang t\u1ea3i...</div>";
+  const r = await apiPost("/admin/users", {}, adminSecret()).catch(() => null);
+  if (!r || !r.ok) {
+    box.innerHTML = "<div class='aSub'>Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c: "
+      + (r && r.status === 401 ? "ADMIN_SECRET sai."
+        : "m\u00e1y ch\u1ee7 ch\u01b0a g\u1eafn v\u00ed Token.") + "</div>";
+    return;
+  }
+  const users = (r.data.users || []).map(u =>
+    '<div class="aTx"><span><b>' + esc(u.name || "(ch\u01b0a c\u00f3 t\u00ean)") + '</b>'
+    + '<br><span class="mut">UID ' + esc(u.uid) + ' \u00b7 \u0111\u00e3 d\u00f9ng '
+    + fmtNum(u.total_used || 0) + '</span></span>'
+    + '<b>\u25c8 ' + fmtNum(u.balance) + '</b></div>').join("");
+  box.innerHTML =
+    "<h3 style='margin-top:16px'>C\u1ed9ng / tr\u1eeb Token</h3>"
+    + '<input class="aField" id="admUid" placeholder="UID ng\u01b0\u1eddi d\u00f9ng" inputmode="numeric">'
+    + '<input class="aField" id="admAmount" placeholder="S\u1ed1 Token" inputmode="numeric">'
+    + '<input class="aField" id="admReason" placeholder="L\u00fd do (tu\u1ef3 ch\u1ecdn)">'
+    + '<div class="aGrid2"><button class="aBtn" onclick="adminAdjust(1)">+ C\u1ed9ng Token</button>'
+    + '<button class="aBtn aBtn2" onclick="adminAdjust(-1)">\u2212 Tr\u1eeb Token</button></div>'
+    + "<h3 style='margin-top:16px'>T\u1ea1o m\u00e3 qu\u00e0 t\u1eb7ng</h3>"
+    + '<input class="aField" id="admGiftCode" placeholder="M\u00e3 (vd WELCOME100K)" style="text-transform:uppercase">'
+    + '<input class="aField" id="admGiftAmount" placeholder="S\u1ed1 Token m\u1ed7i l\u01b0\u1ee3t" inputmode="numeric">'
+    + '<div class="aGrid2"><input class="aField" id="admGiftUses" placeholder="S\u1ed1 l\u01b0\u1ee3t (0 = kh\u00f4ng gi\u1edbi h\u1ea1n)" inputmode="numeric">'
+    + '<input class="aField" id="admGiftDays" placeholder="H\u1ea1n ng\u00e0y (0 = v\u00f4 h\u1ea1n)" inputmode="numeric"></div>'
+    + '<button class="aBtn" onclick="adminGiftCreate()">T\u1ea1o m\u00e3 qu\u00e0 t\u1eb7ng</button>'
+    + "<h3 style='margin-top:16px'>Ng\u01b0\u1eddi d\u00f9ng (" + (r.data.users || []).length + ")</h3>"
+    + (users || '<div class="aEmpty">Ch\u01b0a c\u00f3 ng\u01b0\u1eddi d\u00f9ng n\u00e0o.</div>');
+}
+async function adminAdjust(sign){
+  const uid = document.getElementById("admUid").value.trim();
+  const amount = Math.abs(parseInt(document.getElementById("admAmount").value, 10) || 0) * sign;
+  const reason = document.getElementById("admReason").value.trim();
+  if (!uid || !amount) { toast("Nh\u1eadp UID v\u00e0 s\u1ed1 Token"); return; }
+  const r = await apiPost("/admin/adjust",
+    {uid: uid, amount: amount, reason: reason}, adminSecret()).catch(() => null);
+  if (r && r.ok) {
+    toast("\u0110\u00e3 " + (r.data.applied >= 0 ? "c\u1ed9ng " : "tr\u1eeb ")
+      + fmtNum(Math.abs(r.data.applied)) + " Token \u00b7 s\u1ed1 d\u01b0 "
+      + fmtNum(r.data.balance));
+    loadWallet(); loadAdminUsers(); return;
+  }
+  toast(r && r.data && r.data.error === "user_not_found"
+    ? "UID ch\u01b0a m\u1edf Mini App l\u1ea7n n\u00e0o" : "Kh\u00f4ng th\u1ef1c hi\u1ec7n \u0111\u01b0\u1ee3c, ki\u1ec3m tra ADMIN_SECRET");
+}
+async function adminGiftCreate(){
+  const body = {
+    code: document.getElementById("admGiftCode").value.trim().toUpperCase(),
+    amount: parseInt(document.getElementById("admGiftAmount").value, 10) || 0,
+    max_uses: parseInt(document.getElementById("admGiftUses").value, 10) || 0,
+    days: parseInt(document.getElementById("admGiftDays").value, 10) || 0};
+  if (!body.code || body.amount <= 0) { toast("Nh\u1eadp m\u00e3 v\u00e0 s\u1ed1 Token"); return; }
+  const r = await apiPost("/admin/gift/create", body, adminSecret()).catch(() => null);
+  if (r && r.ok) { toast("\u{1f39f}\ufe0f \u0110\u00e3 t\u1ea1o m\u00e3 " + r.data.code); loadAdminUsers(); return; }
+  toast(r && r.data && r.data.error === "gift_exists"
+    ? "M\u00e3 \u0111\u00e3 t\u1ed3n t\u1ea1i" : "Kh\u00f4ng t\u1ea1o \u0111\u01b0\u1ee3c m\u00e3, ki\u1ec3m tra ADMIN_SECRET");
 }
 initAstral();
 renderProfile();
