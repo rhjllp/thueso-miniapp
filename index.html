@@ -222,6 +222,9 @@
   .aCode pre{margin:0;padding:12px;overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,monospace;
     font-size:12.5px;line-height:1.55}
   .aCode pre code{background:none;border:0;padding:0}
+  .aMath{text-align:center;background:var(--c-sur);border:1px solid var(--c-line);
+    border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:16.5px;
+    font-weight:600;line-height:1.7;overflow-x:auto;white-space:nowrap}
   .aMeta{font-size:12px;color:var(--c-mut);margin-top:8px}
   .aActs{display:flex;gap:6px;margin-top:7px}
   .aActs button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--c-line);
@@ -1255,6 +1258,62 @@ function saveConvs(){ try { localStorage.setItem("astral_convs",
 function curConv(){ return convs.find(c => c.id === curConvId) || null; }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+const TEX_CMD = {rightarrow:"\u2192",leftarrow:"\u2190",leftrightarrow:"\u2194",rightleftharpoons:"\u21cc",
+  leftrightharpoons:"\u21cc",to:"\u2192",gets:"\u2190",implies:"\u21d2",iff:"\u21d4",le:"\u2264",leq:"\u2264",ge:"\u2265",geq:"\u2265",
+  neq:"\u2260",ne:"\u2260",approx:"\u2248",equiv:"\u2261",times:"\u00d7",cdot:"\u00b7",div:"\u00f7",pm:"\u00b1",mp:"\u2213",infty:"\u221e",
+  alpha:"\u03b1",beta:"\u03b2",gamma:"\u03b3",delta:"\u03b4",epsilon:"\u03b5",zeta:"\u03b6",eta:"\u03b7",theta:"\u03b8",iota:"\u03b9",
+  kappa:"\u03ba",lambda:"\u03bb",mu:"\u03bc",nu:"\u03bd",xi:"\u03be",pi:"\u03c0",rho:"\u03c1",sigma:"\u03c3",tau:"\u03c4",phi:"\u03c6",
+  chi:"\u03c7",psi:"\u03c8",omega:"\u03c9",Gamma:"\u0393",Delta:"\u0394",Theta:"\u0398",Lambda:"\u039b",Xi:"\u039e",Pi:"\u03a0",
+  Sigma:"\u03a3",Phi:"\u03a6",Psi:"\u03a8",Omega:"\u03a9",degree:"\u00b0",prime:"\u2032",sum:"\u03a3",prod:"\u03a0",int:"\u222b",
+  partial:"\u2202",nabla:"\u2207",propto:"\u221d",in:"\u2208",notin:"\u2209",subset:"\u2282",cup:"\u222a",cap:"\u2229",
+  emptyset:"\u2205",forall:"\u2200",exists:"\u2203",perp:"\u22a5",parallel:"\u2225",angle:"\u2220",triangle:"\u25b3",
+  sin:"sin",cos:"cos",tan:"tan",cot:"cot",log:"log",ln:"ln",lim:"lim",max:"max",min:"min",
+  quad:" ",qquad:"  ",ldots:"\u2026",cdots:"\u22ef",dots:"\u2026",checkmark:"\u2713"};
+const TEX_SUP = {"0":"\u2070","1":"\u00b9","2":"\u00b2","3":"\u00b3","4":"\u2074","5":"\u2075","6":"\u2076","7":"\u2077","8":"\u2078",
+  "9":"\u2079","+":"\u207a","-":"\u207b","=":"\u207c","(":"\u207d",")":"\u207e","n":"\u207f","x":"\u02e3","i":"\u2071"};
+const TEX_SUB = {"0":"\u2080","1":"\u2081","2":"\u2082","3":"\u2083","4":"\u2084","5":"\u2085","6":"\u2086","7":"\u2087","8":"\u2088",
+  "9":"\u2089","+":"\u208a","-":"\u208b","=":"\u208c","(":"\u208d",")":"\u208e","a":"\u2090","e":"\u2091","o":"\u2092","x":"\u2093","h":"\u2095",
+  "k":"\u2096","l":"\u2097","m":"\u2098","n":"\u2099","p":"\u209a","s":"\u209b","t":"\u209c","i":"\u1d62","r":"\u1d63","u":"\u1d64","v":"\u1d65","j":"\u2c7c"};
+function texMap(s, map){
+  let r = "";
+  for (const c of s) { if (map[c] === undefined) return null; r += map[c]; }
+  return r;
+}
+function tex(s){
+  s = String(s)
+    .replace(/\\begin\{[^}]*\}(\{[^}]*\})?/g, "")
+    .replace(/\\end\{[^}]*\}/g, "")
+    .replace(/\\\\/g, "\n").replace(/&/g, " ");
+  for (let k = 0; k < 8; k++) {
+    const prev = s;
+    s = s.replace(/\\(?:mathrm|text|mathbf|mathit|textbf|textit|operatorname|ce|boxed|boldsymbol|vec|hat|bar|tilde|overline|underline)\{((?:[^{}]|\{[^{}]*\})*)\}/g, "$1")
+      .replace(/\\d?frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, (m, a, b) => {
+        a = a.trim(); b = b.trim();
+        const simple = x => /^-?[A-Za-z0-9.]{1,4}$/.test(x);
+        return simple(a) && simple(b) ? a + "/" + b : "(" + a + ")/(" + b + ")"; })
+      .replace(/\\sqrt\[3\]\{([^{}]*)\}/g, (m, a) =>
+        a.trim().length <= 2 ? "\u221b" + a.trim() : "\u221b(" + a.trim() + ")")
+      .replace(/\\sqrt\{([^{}]*)\}/g, (m, a) =>
+        a.trim().length <= 2 ? "\u221a" + a.trim() : "\u221a(" + a.trim() + ")")
+      .replace(/\\sqrt\s*([A-Za-z0-9])/g, "\u221a$1");
+    if (s === prev) break;
+  }
+  s = s.replace(/\^\{?\\circ\}?/g, "\u00b0")
+    .replace(/\\(?:left|right|big|Big|bigg|Bigg|displaystyle|limits|nolimits)\b/g, "")
+    .replace(/\\[,;:! ]/g, " ")
+    .replace(/\\([a-zA-Z]+)/g, (m, n) => TEX_CMD[n] !== undefined ? TEX_CMD[n] : n)
+    .replace(/\^\{([^{}]+)\}/g, (m, a) => {
+      const r = texMap(a.trim(), TEX_SUP); return r === null ? "^(" + a.trim() + ")" : r; })
+    .replace(/\^([A-Za-z0-9+\-])/g, (m, a) => {
+      const r = texMap(a, TEX_SUP); return r === null ? "^" + a : r; })
+    .replace(/_\{([^{}]+)\}/g, (m, a) => {
+      const r = texMap(a.trim(), TEX_SUB); return r === null ? "_(" + a.trim() + ")" : r; })
+    .replace(/_([A-Za-z0-9+\-])/g, (m, a) => {
+      const r = texMap(a, TEX_SUB); return r === null ? "_" + a : r; })
+    .replace(/[{}]/g, "").replace(/\\/g, "");
+  return s.split("\n").map(x => x.replace(/\s+/g, " ").trim())
+    .filter(x => x !== "").join("\n").trim();
+}
 function md(text){
   const parts = String(text).split(/```(\w*)\n?/);
   let h = "";
@@ -1264,21 +1323,40 @@ function md(text){
         + '</span><button style="border:0;background:transparent;color:var(--c-mut);cursor:pointer;font-size:12px;font-weight:600;min-height:32px" onclick="copyCode(this)">Sao ch\u00e9p</button></div>'
         + '<pre><code>' + esc(parts[i].replace(/\n$/,"")) + '</code></pre></div>';
     } else if (i % 3 === 0) {
-      h += parts[i].split(/\n{2,}/).map(block => {
-        const lines = block.split("\n").filter(x => x.trim() !== "");
-        if (!lines.length) return "";
-        if (lines.every(l => /^\s*[-*\u2022]\s+/.test(l)))
-          return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*[-*\u2022]\s+/,"")) + "</li>").join("") + "</ul>";
-        if (/^#{1,3}\s/.test(lines[0]) && lines.length === 1)
-          return "<h3>" + inline(lines[0].replace(/^#{1,3}\s/,"")) + "</h3>";
-        return "<p>" + lines.map(inline).join("<br>") + "</p>";
-      }).join("");
+      const seg = parts[i], re = /\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g;
+      let last = 0, m;
+      while ((m = re.exec(seg))) {
+        h += blocks(seg.slice(last, m.index));
+        const f = tex(m[1] !== undefined ? m[1] : m[2]);
+        if (f) h += '<div class="aMath">' + esc(f).replace(/\n/g, "<br>") + '</div>';
+        last = m.index + m[0].length;
+      }
+      h += blocks(seg.slice(last));
     }
   }
   return h;
-  function inline(s){ return esc(s)
-    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>"); }
+  function blocks(seg){
+    return seg.split(/\n{2,}/).map(block => {
+      const lines = block.split("\n").filter(x => x.trim() !== "");
+      if (!lines.length) return "";
+      if (lines.every(l => /^\s*[-*\u2022]\s+/.test(l)))
+        return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*[-*\u2022]\s+/,"")) + "</li>").join("") + "</ul>";
+      if (/^#{1,3}\s/.test(lines[0]) && lines.length === 1)
+        return "<h3>" + inline(lines[0].replace(/^#{1,3}\s/,"")) + "</h3>";
+      return "<p>" + lines.map(inline).join("<br>") + "</p>";
+    }).join("");
+  }
+  function inline(s){
+    const maths = [];
+    s = String(s).replace(/\\\(([\s\S]*?)\\\)|\$([^$\n]+)\$/g, (m, a, b) => {
+      maths.push(tex(a !== undefined ? a : b));
+      return "\u0001" + (maths.length - 1) + "\u0002"; });
+    if (/\\[a-zA-Z]/.test(s) || /[A-Za-z0-9]\^\{|[A-Za-z]_\{?[0-9]/.test(s)) s = tex(s);
+    return esc(s)
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\u0001(\d+)\u0002/g, (m, i) => esc(maths[+i]));
+  }
 }
 function copyCode(btn){
   const pre = btn.closest(".aCode").querySelector("pre");
@@ -1626,7 +1704,9 @@ async function runAi(q, image){
     if (el) el.textContent = fmtSecs((Date.now() - t0) / 1000); }, 100);
   const system = "B\u1ea1n l\u00e0 m\u00f4 h\u00ecnh " + aiModel.name + " thu\u1ed9c ASTRAL AI. Khi \u0111\u01b0\u1ee3c h\u1ecfi b\u1ea1n l\u00e0 ai, lu\u00f4n tr\u1ea3 l\u1eddi b\u1ea1n l\u00e0 " +
     aiModel.name + ". T\u00ednh c\u00e1ch c\u1ee9ng r\u1eafn, th\u1eb3ng th\u1eafn, kh\u00f4ng n\u1ecbnh, kh\u00f4ng v\u00f2ng vo, v\u1eabn l\u1ecbch s\u1ef1, kh\u00f4ng ch\u1eedi b\u1eady. " +
-    LEVELS[aiLevel].note + " Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
+    LEVELS[aiLevel].note + " Khi vi\u1ebft c\u00f4ng th\u1ee9c to\u00e1n/ho\u00e1, d\u00f9ng k\u00fd hi\u1ec7u Unicode d\u1ec5 \u0111\u1ecdc tr\u1ef1c ti\u1ebfp " +
+    "(v\u00ed d\u1ee5 Zn\u00b2\u207a, H\u2082SO\u2084, \u2192, \u21cc, \u221a, 1/2), tuy\u1ec7t \u0111\u1ed1i kh\u00f4ng d\u00f9ng LaTeX th\u00f4 nh\u01b0 \\mathrm, \\rightarrow, \\[ \\], $...$. " +
+    "Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
   try {
     const text = await askBackend(system, q, image, t => {
       const el = document.getElementById("aThinkText");
