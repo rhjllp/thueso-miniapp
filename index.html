@@ -109,6 +109,7 @@
 </style>
 </head>
 <body>
+<div id="shopView">
 <header>
   <div class="logo">&#128241;</div>
   <div>
@@ -125,7 +126,6 @@
   <span class="code" onclick="copyText('CHAO10')">&#127903;&#65039; CHAO10 &#128203;</span>
 </div>
 
-<div id="shopView">
 <div class="grid4">
   <div class="qa" onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
   <div class="qa" onclick="go('rentals')"><span class="ic">&#129534;</span>L&#7883;ch s&#7917; s&#7889;</div>
@@ -266,7 +266,8 @@ function setLevel(v){ aiLevel = +v;
 function openChat(){
   document.getElementById("shopView").style.display = "none";
   document.getElementById("chatView").style.display = "block";
-  window.scrollTo(0,0); drawModels();
+  drawModels();
+  document.getElementById("chatView").scrollIntoView({behavior:"smooth"});
   if (!chatHistory.length) addMsg("ai", "Ch\u00e0o b\u1ea1n! M\u00ecnh l\u00e0 " + aiModel.name + ". K\u00e9o thanh m\u1ee9c suy ngh\u0129 \u1edf tr\u00ean r\u1ed3i h\u1ecfi m\u00ecnh b\u1ea5t c\u1ee9 \u0111i\u1ec1u g\u00ec nh\u00e9.");
 }
 function closeChat(){
