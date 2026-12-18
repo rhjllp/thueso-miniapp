@@ -6,106 +6,129 @@
 <title>Thu&#234; S&#7889; Gi&#225; R&#7867; &#8212; Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{--bg:#0b1020;--card:#151b31;--card2:#1b2340;--line:#26305a;
-    --text:#f2f5ff;--muted:#9aa7cc;--accent:#22c55e;--accent2:#38bdf8;
-    --pink:#fb7185;--gold:#fbbf24;--radius:18px}
+  :root{--bg:#ffffff;--soft:#f7f7f8;--card:#ffffff;--line:#e5e7eb;
+    --text:#0d0d0d;--muted:#6b7280;--accent:#16a34a;--blue:#2563eb;
+    --gold:#d97706;--radius:18px;--shadow:0 1px 3px #0000000d,0 8px 24px #00000008}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    background:radial-gradient(900px 500px at 80% -10%,#1d3a8a55,transparent),
-               radial-gradient(700px 420px at -10% 10%,#065f4655,transparent),var(--bg);
-    color:var(--text);padding:14px 14px 96px}
-  header{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+    background:var(--bg);color:var(--text);padding:16px 16px 104px}
+  header{display:flex;align-items:center;gap:12px;margin:2px 0 16px}
   .logo{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:27px;
-    background:linear-gradient(135deg,#22c55e,#0ea5e9);box-shadow:0 8px 24px #22c55e44}
-  h1{font-size:19px;margin:0}
+    background:linear-gradient(135deg,#22c55e,#0ea5e9);box-shadow:0 8px 20px #22c55e33}
+  h1{font-size:19px;margin:0;letter-spacing:-.2px}
   .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
   .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:5px}
-  .wallet{margin-left:auto;text-align:right;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:8px 12px;cursor:pointer}
-  .wallet b{color:var(--gold)}
-  .banner{border-radius:var(--radius);padding:16px;margin-bottom:14px;position:relative;overflow:hidden;
-    background:linear-gradient(120deg,#14532d,#166534 45%,#0ea5e9);border:1px solid #ffffff22}
+  .wallet{margin-left:auto;text-align:right;background:var(--soft);border:1px solid var(--line);
+    border-radius:14px;padding:8px 12px;cursor:pointer;font-size:12px;color:var(--muted)}
+  .wallet b{color:var(--text);font-size:15px}
+  .banner{border-radius:22px;padding:20px;margin-bottom:14px;color:#fff;box-shadow:var(--shadow);
+    background:linear-gradient(120deg,#14532d,#16a34a 55%,#0ea5e9)}
   .banner .hot{display:inline-block;background:#ef4444;color:#fff;font-weight:800;font-size:11px;
-    padding:3px 9px;border-radius:999px;letter-spacing:.5px}
-  .banner h2{margin:8px 0 4px;font-size:20px}
-  .banner p{margin:0;color:#d1fae5;font-size:13px}
-  .code{display:inline-block;margin-top:10px;background:#00000055;border:1px dashed #ffffff88;
-    padding:6px 12px;border-radius:10px;font-weight:800;letter-spacing:1px;cursor:pointer}
+    padding:3px 10px;border-radius:999px;letter-spacing:.5px}
+  .banner h2{margin:10px 0 5px;font-size:22px;letter-spacing:-.3px}
+  .banner p{margin:0;color:#dcfce7;font-size:13.5px;line-height:1.5}
+  .code{display:inline-block;margin-top:12px;background:#ffffff26;border:1px dashed #ffffff99;
+    padding:7px 14px;border-radius:11px;font-weight:800;letter-spacing:1px;cursor:pointer}
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-  .qa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px;
-    text-align:center;cursor:pointer;font-size:12px;font-weight:700}
+  .qa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 4px;
+    text-align:center;cursor:pointer;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
   .qa .ic{font-size:24px;display:block;margin-bottom:5px}
   .qa:active{transform:scale(.96)}
+  .profile{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px}
+  .profile h3{margin:0 0 10px;font-size:15px}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+  .pgrid .v{font-size:17px;font-weight:800}
+  .pgrid .k{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .rental{display:flex;justify-content:space-between;gap:10px;padding:10px 0;
+    border-top:1px solid var(--line);font-size:13px}
+  .rental .code2{font-weight:800;color:var(--accent);cursor:pointer}
   .promise{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .pr{background:linear-gradient(150deg,var(--card2),var(--card));border:1px solid var(--line);
-    border-radius:16px;padding:12px;font-size:12.5px;color:var(--muted)}
+  .pr{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:13px;font-size:12.5px;color:var(--muted);line-height:1.5;box-shadow:var(--shadow)}
   .pr b{color:var(--text);display:block;font-size:13.5px;margin-bottom:3px}
-  .search{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);
-    background:var(--card);color:var(--text);font-size:15px;outline:none;margin-bottom:12px}
+  .search{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
+    background:var(--soft);color:var(--text);font-size:15px;outline:none;margin-bottom:12px}
   .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:var(--card);
+  .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--soft);
     border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
-  .chip.on{background:var(--accent);color:#04150a;border-color:var(--accent)}
-  .sec{font-size:16px;font-weight:800;margin:14px 2px 10px}
+  .chip.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+  .sec{font-size:17px;font-weight:800;margin:14px 2px 10px;letter-spacing:-.2px}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:14px;cursor:pointer}
+    padding:15px;cursor:pointer;box-shadow:var(--shadow)}
   .card .ic{font-size:30px}
   .card h3{font-size:14px;margin:9px 0 5px;line-height:1.35;min-height:38px}
   .price{color:var(--accent);font-weight:800;font-size:16px}
   .stock{color:var(--muted);font-size:12px;margin-top:3px}
   .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:34px 10px;
-    background:var(--card);border:1px dashed var(--line);border-radius:var(--radius)}
-  .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:20}
+    background:var(--soft);border:1px dashed var(--line);border-radius:var(--radius)}
+  .sheet{position:fixed;inset:0;background:#00000066;display:none;align-items:flex-end;z-index:20}
   .sheet.open{display:flex}
-  .sheet .box{background:#111830;width:100%;border-radius:24px 24px 0 0;padding:20px 18px 26px;
-    border-top:1px solid var(--line);max-height:88vh;overflow:auto}
+  .sheet .box{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:22px 18px 28px;max-height:88vh;overflow:auto}
   .sheet h3{margin:0 0 6px;font-size:18px}
   .row{display:flex;justify-content:space-between;align-items:center;margin:12px 0;color:var(--muted)}
   .row b{color:var(--text)}
   .qty{display:flex;align-items:center;gap:14px}
   .qty button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);
-    background:var(--card2);color:var(--text);font-size:19px;cursor:pointer}
-  .promo{display:flex;justify-content:space-between;align-items:center;background:var(--card);
+    background:var(--soft);color:var(--text);font-size:19px;cursor:pointer}
+  .promo{display:flex;justify-content:space-between;align-items:center;background:#fffbeb;
     border:1px dashed var(--gold);border-radius:14px;padding:11px 13px;margin:12px 0;cursor:pointer}
-  .promo.on{background:#422006}
-  .total{font-size:19px;font-weight:800;color:var(--gold)}
+  .promo.on{background:#fef3c7}
+  .total{font-size:19px;font-weight:800}
   .buy{width:100%;padding:16px;border:0;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;
-    background:linear-gradient(120deg,#22c55e,#16a34a);color:#04150a;margin-top:8px}
-  .buy2{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+    background:#0d0d0d;color:#fff;margin-top:8px}
+  .buy2{background:var(--soft);color:var(--text);border:1px solid var(--line)}
   nav{position:fixed;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(5,1fr);
-    background:#111830ee;backdrop-filter:blur(12px);border:1px solid var(--line);
-    border-radius:20px;padding:9px 4px;z-index:15}
+    background:#fffffff2;backdrop-filter:blur(14px);border:1px solid var(--line);
+    border-radius:22px;padding:9px 4px;z-index:15;box-shadow:0 10px 30px #00000014}
   nav div{text-align:center;font-size:10.5px;color:var(--muted);cursor:pointer;font-weight:700}
   nav .ic{font-size:20px;display:block;margin-bottom:2px}
   nav .on{color:var(--accent)}
-  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
-    background:#052e16;color:#bbf7d0;border:1px solid var(--accent);padding:10px 16px;
-    border-radius:999px;font-weight:700;font-size:13px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);
+    background:#0d0d0d;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;
+    font-size:13px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%)}
+  /* ---- Chat AI ki&#7875;u ChatGPT, n&#7873;n tr&#7855;ng ---- */
   #chatView{display:none}
-  .chatHead{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
-  .models{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-  .model{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
-    font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
-  .model.on{background:var(--accent2);color:#04121f;border-color:var(--accent2)}
-  .sliderWrap{margin-top:6px}
-  .sliderTop{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
-  .sliderTop b{color:var(--gold)}
-  input[type=range]{width:100%;height:34px;accent-color:var(--accent2);cursor:pointer}
-  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-4px}
-  #msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;min-height:180px}
-  .msg{max-width:86%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-  .msg.me{align-self:flex-end;background:linear-gradient(120deg,#22c55e,#16a34a);color:#04150a;border-bottom-right-radius:6px}
-  .msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .chatTop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .chatTop .back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:#fff;font-size:17px;cursor:pointer}
+  .models{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+  .models::-webkit-scrollbar{display:none}
+  .model{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:var(--soft);
+    border:1px solid var(--line);font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+  .model.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+  #greet{text-align:center;padding:16vh 10px 8vh}
+  #greet h2{font-size:27px;font-weight:600;letter-spacing:-.4px;margin:0}
+  #greet p{color:var(--muted);font-size:13.5px;margin-top:10px}
+  #msgs{display:flex;flex-direction:column;gap:14px;margin:10px 0 150px}
+  .msg{max-width:88%;padding:12px 16px;border-radius:22px;font-size:15px;line-height:1.6;
+    white-space:pre-wrap;word-break:break-word}
+  .msg.me{align-self:flex-end;background:#f0f0f0;border-bottom-right-radius:8px}
+  .msg.ai{align-self:flex-start;background:#fff;padding-left:2px;max-width:100%}
   .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12.5px;text-align:center}
-  .composer{position:fixed;left:12px;right:12px;bottom:86px;display:flex;gap:8px;z-index:16}
-  .composer input{flex:1;padding:14px 16px;border-radius:16px;border:1px solid var(--line);
-    background:#111830;color:var(--text);font-size:15px;outline:none}
-  .composer button{padding:0 20px;border:0;border-radius:16px;font-weight:800;font-size:15px;cursor:pointer;
-    background:linear-gradient(120deg,#38bdf8,#2563eb);color:#fff}
-  .composer button:disabled{opacity:.5}
+  .composerWrap{position:fixed;left:12px;right:12px;bottom:86px;z-index:16}
+  .levelPop{display:none;background:#fff;border:1px solid var(--line);border-radius:20px;
+    padding:16px 18px 10px;margin-bottom:10px;box-shadow:0 16px 40px #0000001a}
+  .levelPop.open{display:block}
+  .levelPop .lt{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .levelPop .lt b{color:var(--text)}
+  input[type=range]{width:100%;height:36px;accent-color:#0d0d0d;cursor:pointer}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-4px}
+  .composer{background:#fff;border:1px solid var(--line);border-radius:28px;
+    box-shadow:0 8px 30px #00000012;padding:10px 12px 8px}
+  .composer textarea{width:100%;border:0;outline:none;resize:none;font-size:16px;
+    font-family:inherit;max-height:110px;padding:4px 6px;background:transparent;color:var(--text)}
+  .composerBar{display:flex;align-items:center;gap:6px}
+  .cbtn{width:38px;height:38px;border-radius:50%;border:0;background:transparent;
+    font-size:20px;cursor:pointer;color:var(--text)}
+  .levelBtn{margin-left:auto;border:0;background:transparent;font-size:14.5px;
+    color:var(--text);cursor:pointer;padding:8px 6px;font-weight:600}
+  .sendBtn{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;color:#fff;
+    background:var(--blue);font-size:17px;display:grid;place-items:center}
+  .sendBtn:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -113,10 +136,10 @@
 <header>
   <div class="logo">&#128241;</div>
   <div>
-    <h1>&#128081; THU&#202; S&#7888; GI&#193; R&#7866;</h1>
+    <h1>Thu&#234; S&#7889; Gi&#225; R&#7867;</h1>
     <div class="sub"><span class="dot"></span><span id="hello">Shop t&#7921; &#273;&#7897;ng 24/7</span></div>
   </div>
-  <div class="wallet" onclick="go('wallet')">&#128091; V&#237; ti&#7873;n<br><b>Xem s&#7889; d&#432;</b></div>
+  <div class="wallet" onclick="go('wallet')">&#128091; V&#237; ti&#7873;n<br><b id="walletBal">Xem s&#7889; d&#432;</b></div>
 </header>
 
 <div class="banner">
@@ -133,34 +156,46 @@
   <div class="qa" onclick="openChat()"><span class="ic">&#129302;</span>Chat AI</div>
 </div>
 
+<div class="profile" id="profile" style="display:none"></div>
+
 <div class="promise">
   <div class="pr"><b>&#128737;&#65039; Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 8 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
   <div class="pr"><b>&#9889; Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
-  <div class="pr"><b>&#127903;&#65039; M&#227; Shopee 0&#273;</b><span id="topcode">C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, c&#243; m&#227; m&#7899;i b&#225;o ngay.</span></div>
+  <div class="pr"><b>&#127903;&#65039; M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, c&#243; m&#227; m&#7899;i b&#225;o ngay trong bot.</div>
   <div class="pr"><b>&#127974; N&#7841;p ti&#7873;n t&#7921; &#273;&#7897;ng</b>Qu&#233;t QR SePay, ti&#7873;n v&#224;o v&#237; trong ~30 gi&#226;y, kh&#244;ng c&#7847;n ch&#7901; admin.</div>
 </div>
 
 <input class="search" id="q" placeholder="&#128269; T&#236;m s&#7843;n ph&#7849;m..." oninput="render()">
 <div class="chips" id="chips"></div>
-<div class="sec">&#128717;&#65039; S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
+<div class="sec">S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
 <div class="cards" id="cards"></div>
-
 </div>
+
 <div id="chatView">
-  <div class="chatHead">
-    <div style="font-size:17px;font-weight:800">&#129302; Chat AI trong Mini App</div>
-    <div style="color:var(--muted);font-size:12.5px;margin-top:3px">Ch&#7885;n m&#244; h&#236;nh, k&#233;o thanh m&#7913;c suy ngh&#297; r&#7891;i nh&#7855;n tin. AI nh&#7899; ng&#7919; c&#7843;nh cu&#7897;c tr&#242; chuy&#7879;n n&#224;y.</div>
+  <div class="chatTop">
+    <button class="back" onclick="closeChat()">&#8249;</button>
     <div class="models" id="models"></div>
-    <div class="sliderWrap">
-      <div class="sliderTop"><span>&#127898;&#65039; M&#7913;c suy ngh&#297;</span><b id="levelName">V&#7915;a</b></div>
+  </div>
+  <div id="greet">
+    <h2>H&#244;m nay b&#7841;n &#273;ang ngh&#297; g&#236;?</h2>
+    <p id="greetSub">Ch&#7885;n m&#244; h&#236;nh &#7903; tr&#234;n, k&#233;o m&#7913;c suy ngh&#297; trong &#244; nh&#7853;p r&#7891;i h&#7887;i m&#236;nh nh&#233;.</p>
+  </div>
+  <div id="msgs"></div>
+  <div class="composerWrap">
+    <div class="levelPop" id="levelPop">
+      <div class="lt"><span>&#127898;&#65039; M&#7913;c suy ngh&#297;</span><b id="levelName">V&#7915;a</b></div>
       <input type="range" id="level" min="0" max="3" step="1" value="1" oninput="setLevel(this.value)">
       <div class="ticks"><span>&#9889; T&#7913;c th&#236;</span><span>V&#7915;a</span><span>Cao</span><span>R&#7845;t cao</span></div>
     </div>
-  </div>
-  <div id="msgs"></div>
-  <div class="composer">
-    <input id="chatInput" placeholder="Nh&#7855;n cho AI..." onkeydown="if(event.key==='Enter')sendChat()">
-    <button id="sendBtn" onclick="sendChat()">G&#7917;i &#10148;</button>
+    <div class="composer">
+      <textarea id="chatInput" rows="1" placeholder="H&#7887;i AI..."></textarea>
+      <div class="composerBar">
+        <button class="cbtn" onclick="toast('&#128206; G&#7917;i &#7843;nh/file trong bot Telegram nh&#233;')">&#65291;</button>
+        <button class="levelBtn" id="levelBtn" onclick="toggleLevel()">V&#7915;a&#8964;</button>
+        <button class="cbtn" onclick="voiceInput()">&#127897;&#65039;</button>
+        <button class="sendBtn" id="sendBtn" onclick="sendChat()">&#8593;</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -169,7 +204,7 @@
 </div>
 <div class="toast" id="toast">&#9989; &#272;&#227; sao ch&#233;p</div>
 
-<nav>
+<nav id="mainNav">
   <div class="on" onclick="closeChat()"><span class="ic">&#128717;&#65039;</span>Shop</div>
   <div onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
   <div onclick="go('topup')"><span class="ic">&#127974;</span>N&#7841;p ti&#7873;n</div>
@@ -179,23 +214,63 @@
 
 <script>
 const BOT = "Thuesoogiare_bot";
-const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 18, "available": 18}], "topCode": ""};
+const AI_BACKEND = "";
+const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 18, "available": 18}]};
 let cat = "all", current = null, qty = 1, promo = false;
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand();
   const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
   if (u && u.first_name) document.getElementById("hello").textContent = "Xin ch\u00e0o " + u.first_name + " \u{1f338}";
 }
-if (DATA.topCode) document.getElementById("topcode").textContent =
-  "M\u00e3 m\u1edbi nh\u1ea5t: " + DATA.topCode + " \u2014 nh\u1ea5n \u{1f39f}\ufe0f M\u00e3 Shopee \u0111\u1ec3 xem t\u1ea5t c\u1ea3.";
-const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "\u0111";
+const fmt = n => (+n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "\u0111";
 const catIcon = id => (DATA.categories.find(c => c.id === id) || {}).icon || "\u{1f6cd}\ufe0f";
 function go(action){ const url = "https://t.me/" + BOT + "?start=" + action;
   if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url; }
+function toast(t){ const el = document.getElementById("toast"); el.textContent = t;
+  el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1700); }
 function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t);
-  const el = document.getElementById("toast"); el.textContent = "\u2705 \u0110\u00e3 sao ch\u00e9p: " + t;
-  el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1600);
+  toast("\u2705 \u0110\u00e3 sao ch\u00e9p: " + t);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }
+
+/* ---- \u0110\u1ed3ng b\u1ed9 d\u1eef li\u1ec7u ng\u01b0\u1eddi d\u00f9ng t\u1eeb bot qua #u=... ---- */
+function userData(){
+  try {
+    const m = location.hash.match(/u=([A-Za-z0-9\-_]+)/);
+    if (!m) return null;
+    let b = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b.length % 4) b += "=";
+    return JSON.parse(decodeURIComponent(escape(atob(b))));
+  } catch (e) { return null; }
+}
+function renderProfile(){
+  const u = userData(); if (!u) return;
+  document.getElementById("walletBal").textContent = fmt(u.balance || 0);
+  const rentals = (u.rentals || []).slice().reverse();
+  const hist = (u.history || []).slice().reverse();
+  let h = `<h3>\u{1f464} T\u00e0i kho\u1ea3n c\u1ee7a b\u1ea1n</h3>
+    <div class="pgrid">
+      <div><div class="v">${fmt(u.balance || 0)}</div><div class="k">S\u1ed1 d\u01b0 v\u00ed</div></div>
+      <div><div class="v">${u.ai_left ?? "\u2014"}</div><div class="k">L\u01b0\u1ee3t chat AI</div></div>
+      <div><div class="v">${rentals.length}</div><div class="k">L\u01b0\u1ee3t thu\u00ea s\u1ed1</div></div>
+    </div>`;
+  if (rentals.length) {
+    h += `<h3 style="margin-top:16px">\u{1f4f1} L\u1ecbch s\u1eed s\u1ed1 g\u1ea7n nh\u1ea5t</h3>` + rentals.slice(0, 5).map(r => `
+      <div class="rental">
+        <span><b>${r.service}</b><br><span style="color:var(--muted)">${r.phone_local || r.phone} \u00b7 ${r.time}</span></span>
+        <span>${r.code ? `<span class="code2" onclick="copyText('${r.code}')">\u{1f511} ${r.code} \u{1f4cb}</span>`
+          : r.status === "waiting" ? "\u23f3 \u0110ang ch\u1edd m\u00e3"
+          : r.status === "expired" ? "\u{1f4b8} \u0110\u00e3 ho\u00e0n ti\u1ec1n" : "\u2014"}</span>
+      </div>`).join("");
+  }
+  if (hist.length) {
+    h += `<h3 style="margin-top:16px">\u{1f4dc} Giao d\u1ecbch g\u1ea7n nh\u1ea5t</h3>` + hist.slice(0, 5).map(x => `
+      <div class="rental"><span>${x.note}<br><span style="color:var(--muted)">${x.time}</span></span>
+      <b style="color:${x.amount >= 0 ? "var(--accent)" : "#dc2626"}">${x.amount >= 0 ? "+" : "\u2212"}${fmt(Math.abs(x.amount))}</b></div>`).join("");
+  }
+  const el = document.getElementById("profile");
+  el.innerHTML = h; el.style.display = "block";
+}
+
 function chips(){
   const counts = {};
   DATA.products.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
@@ -242,16 +317,18 @@ function drawSheet(){ const p = current;
 }
 function chg(d){ qty = Math.max(1, Math.min(current.available || 1, qty + d)); drawSheet(); }
 function buy(){ go("buy_" + current.id + "_" + qty + (promo ? "_CHAO10" : "")); }
+
+/* ---- Chat AI ---- */
 const AI_MODELS = [
   {id:"claude", label:"\u{1f7e0} Claude Opus 5.5", name:"Claude Opus 5.5"},
   {id:"gpt", label:"\u{1f7e2} GPT-6.3 Astra", name:"GPT-6.3 Astra"},
   {id:"limited", label:"\u{1f535} ChatGPT Limited 6.3", name:"ChatGPT Limited 6.3"},
 ];
 const LEVELS = [
-  {name:"\u26a1 T\u1ee9c th\u00ec", note:"Tr\u1ea3 l\u1eddi c\u1ef1c nhanh, ng\u1eafn g\u1ecdn t\u1ed1i \u0111a, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n."},
-  {name:"V\u1eeba", note:"Tr\u1ea3 l\u1eddi v\u1eeba \u0111\u1ee7 \u00fd, r\u00f5 r\u00e0ng."},
-  {name:"Cao", note:"Suy ngh\u0129 k\u1ef9, ph\u00e2n t\u00edch s\u00e2u, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7."},
-  {name:"R\u1ea5t cao", note:"Suy ngh\u0129 r\u1ea5t k\u1ef9 nh\u01b0 chuy\u00ean gia, ph\u00e2n t\u00edch to\u00e0n di\u1ec7n, ki\u1ec3m tra l\u1ea1i l\u1eadp lu\u1eadn."},
+  {name:"\u26a1 T\u1ee9c th\u00ec", short:"T\u1ee9c th\u00ec", note:"Tr\u1ea3 l\u1eddi c\u1ef1c nhanh, ng\u1eafn g\u1ecdn t\u1ed1i \u0111a, \u0111i th\u1eb3ng \u0111\u00e1p \u00e1n.", tokens:400},
+  {name:"V\u1eeba", short:"V\u1eeba", note:"Tr\u1ea3 l\u1eddi v\u1eeba \u0111\u1ee7 \u00fd, r\u00f5 r\u00e0ng.", tokens:1000},
+  {name:"Cao", short:"Cao", note:"Suy ngh\u0129 k\u1ef9, ph\u00e2n t\u00edch s\u00e2u, tr\u00ecnh b\u00e0y \u0111\u1ea7y \u0111\u1ee7.", tokens:2000},
+  {name:"R\u1ea5t cao", short:"R\u1ea5t cao", note:"Suy ngh\u0129 r\u1ea5t k\u1ef9 nh\u01b0 chuy\u00ean gia, ph\u00e2n t\u00edch to\u00e0n di\u1ec7n, ki\u1ec3m tra l\u1ea1i l\u1eadp lu\u1eadn.", tokens:3000},
 ];
 let aiModel = AI_MODELS[0], aiLevel = 1, chatHistory = [], sending = false;
 function drawModels(){
@@ -259,55 +336,87 @@ function drawModels(){
     `<div class="model ${m.id===aiModel.id?"on":""}" onclick="pickModel('${m.id}')">${m.label}</div>`).join("");
 }
 function pickModel(id){ aiModel = AI_MODELS.find(m => m.id === id); drawModels();
-  addMsg("sys", "\u0110\u00e3 chuy\u1ec3n sang " + aiModel.label); }
+  document.getElementById("greetSub").textContent = "\u0110ang h\u1ecfi m\u00f4 h\u00ecnh " + aiModel.name + ".";
+  if (chatHistory.length) addMsg("sys", "\u0110\u00e3 chuy\u1ec3n sang " + aiModel.label); }
 function setLevel(v){ aiLevel = +v;
   document.getElementById("levelName").textContent = LEVELS[aiLevel].name;
+  document.getElementById("levelBtn").textContent = LEVELS[aiLevel].short + "\u2304";
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
+function toggleLevel(){ document.getElementById("levelPop").classList.toggle("open"); }
 function openChat(){
   document.getElementById("shopView").style.display = "none";
+  document.getElementById("mainNav").style.display = "none";
   document.getElementById("chatView").style.display = "block";
-  drawModels();
-  document.getElementById("chatView").scrollIntoView({behavior:"smooth"});
-  if (!chatHistory.length) addMsg("ai", "Ch\u00e0o b\u1ea1n! M\u00ecnh l\u00e0 " + aiModel.name + ". K\u00e9o thanh m\u1ee9c suy ngh\u0129 \u1edf tr\u00ean r\u1ed3i h\u1ecfi m\u00ecnh b\u1ea5t c\u1ee9 \u0111i\u1ec1u g\u00ec nh\u00e9.");
+  window.scrollTo(0, 0); drawModels();
 }
 function closeChat(){
   document.getElementById("chatView").style.display = "none";
   document.getElementById("shopView").style.display = "block";
-  window.scrollTo(0,0);
+  document.getElementById("mainNav").style.display = "grid";
+  window.scrollTo(0, 0);
 }
 function addMsg(kind, text){
+  document.getElementById("greet").style.display = "none";
   const d = document.createElement("div"); d.className = "msg " + kind; d.textContent = text;
   document.getElementById("msgs").appendChild(d);
   d.scrollIntoView({behavior:"smooth", block:"end"}); return d;
+}
+function voiceInput(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("\u{1f399}\ufe0f M\u00e1y n\u00e0y ch\u01b0a h\u1ed7 tr\u1ee3 nh\u1eadp gi\u1ecdng n\u00f3i"); return; }
+  const r = new SR(); r.lang = "vi-VN";
+  r.onresult = e => { document.getElementById("chatInput").value =
+    e.results[0][0].transcript; };
+  r.start(); toast("\u{1f399}\ufe0f \u0110ang nghe...");
+}
+async function askBackend(system, q){
+  if (AI_BACKEND) {
+    const res = await fetch(AI_BACKEND, {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({model: aiModel.id, level: aiLevel,
+        system: system, history: chatHistory.slice(-12), prompt: q,
+        max_tokens: LEVELS[aiLevel].tokens})});
+    const data = await res.json();
+    if (!res.ok || !data.reply) throw new Error(res.status);
+    return data.reply;
+  }
+  const ctx = chatHistory.slice(-6)
+    .map(h => (h.role === "me" ? "Ng\u01b0\u1eddi d\u00f9ng: " : "AI: ") + h.text).join("\n");
+  const prompt = ctx ? ctx + "\nNg\u01b0\u1eddi d\u00f9ng: " + q : q;
+  const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt.slice(0, 3500)) +
+    "?model=openai-fast&system=" + encodeURIComponent(system);
+  const res = await fetch(url);
+  const text = (await res.text()).trim();
+  if (!res.ok || !text) throw new Error(res.status);
+  return text;
 }
 async function sendChat(){
   const inp = document.getElementById("chatInput");
   const q = inp.value.trim(); if (!q || sending) return;
   inp.value = ""; sending = true;
   document.getElementById("sendBtn").disabled = true;
+  document.getElementById("levelPop").classList.remove("open");
   addMsg("me", q);
-  const wait = addMsg("ai", "\u{1f916} \u0110ang suy ngh\u0129...");
+  const wait = addMsg("ai", "\u0110ang suy ngh\u0129...");
   const system = "B\u1ea1n l\u00e0 m\u00f4 h\u00ecnh " + aiModel.name + ". Khi \u0111\u01b0\u1ee3c h\u1ecfi b\u1ea1n l\u00e0 ai, lu\u00f4n tr\u1ea3 l\u1eddi b\u1ea1n l\u00e0 " +
     aiModel.name + ". T\u00ednh c\u00e1ch c\u1ee9ng r\u1eafn, th\u1eb3ng th\u1eafn, kh\u00f4ng n\u1ecbnh, kh\u00f4ng v\u00f2ng vo, v\u1eabn l\u1ecbch s\u1ef1, kh\u00f4ng ch\u1eedi b\u1eady. " +
     LEVELS[aiLevel].note + " Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
-  const ctx = chatHistory.slice(-6).map(h => (h.role === "me" ? "Ng\u01b0\u1eddi d\u00f9ng: " : "AI: ") + h.text).join("\n");
-  const prompt = (ctx ? ctx + "\nNg\u01b0\u1eddi d\u00f9ng: " + q : q);
   try {
-    const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt.slice(0, 3500)) +
-      "?model=openai-fast&system=" + encodeURIComponent(system);
-    const res = await fetch(url);
-    const text = (await res.text()).trim();
-    if (!res.ok || !text) throw new Error(res.status);
+    const text = await askBackend(system, q);
     wait.textContent = text;
     chatHistory.push({role:"me", text:q}, {role:"ai", text:text});
   } catch (e) {
     wait.textContent = "\u26a0\ufe0f AI \u0111ang b\u1eadn/gi\u1edbi h\u1ea1n l\u01b0\u1ee3t mi\u1ec5n ph\u00ed, b\u1ea1n ch\u1edd kho\u1ea3ng 30-45 gi\u00e2y r\u1ed3i g\u1eedi l\u1ea1i nh\u00e9. " +
-      "Mu\u1ed1n chat kh\u00f4ng gi\u1edbi h\u1ea1n, b\u1ea5m Chat AI trong bot Telegram.";
+      "Mu\u1ed1n h\u1ecfi \u0111\u00fang m\u00f4 h\u00ecnh " + aiModel.name + " kh\u00f4ng gi\u1edbi h\u1ea1n, b\u1ea5m Chat AI trong bot Telegram.";
   }
   sending = false;
   document.getElementById("sendBtn").disabled = false;
   wait.scrollIntoView({behavior:"smooth", block:"end"});
 }
+document.getElementById("chatInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+renderProfile();
 render();
 </script>
 </body>
