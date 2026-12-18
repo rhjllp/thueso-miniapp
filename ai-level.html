@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#111;color:#fff;
+display:flex;align-items:center;justify-content:center;min-height:100vh}
+.card{width:min(92vw,420px);background:#1c1c1e;border-radius:28px;padding:26px 24px 30px;
+box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.model{font-size:22px;font-weight:700}
+.sub{color:#9a9aa0;font-size:14px;margin:4px 0 26px}
+.trackwrap{position:relative;height:64px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:56px;border-radius:28px;
+background:linear-gradient(90deg,#3a3a3c,#2c2c2e);outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:52px;border-radius:26px;
+background:linear-gradient(180deg,#5aa2ff,#2f7bff);border:3px solid #0b3d91;
+box-shadow:0 6px 18px rgba(47,123,255,.55);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:72px;height:52px;border-radius:26px;
+background:linear-gradient(180deg,#5aa2ff,#2f7bff);border:3px solid #0b3d91;cursor:pointer}
+.dots{position:absolute;left:36px;right:36px;top:50%;transform:translateY(-50%);
+display:flex;justify-content:space-between;pointer-events:none}
+.dots span{width:8px;height:8px;border-radius:50%;background:#777}
+.labels{display:flex;justify-content:space-between;margin-top:14px;color:#9a9aa0;font-size:14px}
+.labels b{color:#fff}
+.level{font-size:26px;font-weight:800;margin-top:22px;text-align:center}
+.desc{text-align:center;color:#9a9aa0;font-size:14px;margin-top:6px;min-height:20px}
+button{width:100%;margin-top:24px;padding:16px;border:0;border-radius:16px;font-size:17px;font-weight:700;
+background:#2f7bff;color:#fff;cursor:pointer}
+</style></head><body>
+<div class="card">
+<div class="model" id="model">Claude Opus 5.5</div>
+<div class="sub">K&eacute;o thanh &#273;&#7875; ch&#7885;n m&#7913;c suy ngh&#297;</div>
+<div class="trackwrap">
+<input id="slider" type="range" min="0" max="3" step="1" value="1">
+<div class="dots"><span></span><span></span><span></span><span></span></div>
+</div>
+<div class="labels"><span id="l0">&#9889; T&#7913;c th&igrave;</span><span id="l1">V&#7915;a</span>
+<span id="l2">Cao</span><span id="l3">R&#7845;t cao</span></div>
+<div class="level" id="level"></div>
+<div class="desc" id="desc"></div>
+<button id="ok">X&aacute;c nh&#7853;n</button>
+</div>
+<script>
+var LEVELS=[
+ {k:"instant",name:"\u26A1 T\u1EE9c th\u00EC",desc:"Tr\u1EA3 l\u1EDDi c\u1EF1c nhanh, ng\u1EAFn g\u1ECDn"},
+ {k:"medium",name:"V\u1EEBa",desc:"V\u1EEBa \u0111\u1EE7 \u00FD, r\u00F5 r\u00E0ng"},
+ {k:"high",name:"Cao",desc:"Suy ngh\u0129 k\u1EF9, ph\u00E2n t\u00EDch s\u00E2u"},
+ {k:"xhigh",name:"R\u1EA5t cao",desc:"To\u00E0n di\u1EC7n nh\u01B0 chuy\u00EAn gia"}];
+var slider=document.getElementById("slider");
+var params=new URLSearchParams(location.search);
+if(params.get("model"))document.getElementById("model").textContent=params.get("model");
+if(params.get("level"))slider.value=params.get("level");
+function render(){
+ var i=+slider.value;
+ document.getElementById("level").textContent=LEVELS[i].name;
+ document.getElementById("desc").textContent=LEVELS[i].desc;
+ for(var j=0;j<4;j++)document.getElementById("l"+j).style.color=(j===i?"#fff":"#9a9aa0");
+ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback)
+   Telegram.WebApp.HapticFeedback.selectionChanged();
+}
+slider.addEventListener("input",render);render();
+document.getElementById("ok").onclick=function(){
+ var level=LEVELS[+slider.value].k;
+ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.sendData){
+   Telegram.WebApp.sendData(JSON.stringify({level:level}));
+ }else{
+   location.href="https://t.me/Thuesoogiare_bot?start=level_"+level;
+ }
+};
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+</script></body></html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thu&#234; S&#7889; Gi&#225; R&#7867; &#8212; Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#0b1020;--card:#151b31;--card2:#1b2340;--line:#26305a;
+    --text:#f2f5ff;--muted:#9aa7cc;--accent:#22c55e;--accent2:#38bdf8;
+    --pink:#fb7185;--gold:#fbbf24;--radius:18px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(900px 500px at 80% -10%,#1d3a8a55,transparent),
+               radial-gradient(700px 420px at -10% 10%,#065f4655,transparent),var(--bg);
+    color:var(--text);padding:14px 14px 96px}
+  header{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .logo{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:27px;
+    background:linear-gradient(135deg,#22c55e,#0ea5e9);box-shadow:0 8px 24px #22c55e44}
+  h1{font-size:19px;margin:0}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:5px}
+  .wallet{margin-left:auto;text-align:right;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:8px 12px;cursor:pointer}
+  .wallet b{color:var(--gold)}
+  .banner{border-radius:var(--radius);padding:16px;margin-bottom:14px;position:relative;overflow:hidden;
+    background:linear-gradient(120deg,#14532d,#166534 45%,#0ea5e9);border:1px solid #ffffff22}
+  .banner .hot{display:inline-block;background:#ef4444;color:#fff;font-weight:800;font-size:11px;
+    padding:3px 9px;border-radius:999px;letter-spacing:.5px}
+  .banner h2{margin:8px 0 4px;font-size:20px}
+  .banner p{margin:0;color:#d1fae5;font-size:13px}
+  .code{display:inline-block;margin-top:10px;background:#00000055;border:1px dashed #ffffff88;
+    padding:6px 12px;border-radius:10px;font-weight:800;letter-spacing:1px;cursor:pointer}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .qa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px;
+    text-align:center;cursor:pointer;font-size:12px;font-weight:700}
+  .qa .ic{font-size:24px;display:block;margin-bottom:5px}
+  .qa:active{transform:scale(.96)}
+  .promise{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .pr{background:linear-gradient(150deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:16px;padding:12px;font-size:12.5px;color:var(--muted)}
+  .pr b{color:var(--text);display:block;font-size:13.5px;margin-bottom:3px}
+  .search{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);font-size:15px;outline:none;margin-bottom:12px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:var(--card);
+    border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+  .chip.on{background:var(--accent);color:#04150a;border-color:var(--accent)}
+  .sec{font-size:16px;font-weight:800;margin:14px 2px 10px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;cursor:pointer}
+  .card .ic{font-size:30px}
+  .card h3{font-size:14px;margin:9px 0 5px;line-height:1.35;min-height:38px}
+  .price{color:var(--accent);font-weight:800;font-size:16px}
+  .stock{color:var(--muted);font-size:12px;margin-top:3px}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:34px 10px;
+    background:var(--card);border:1px dashed var(--line);border-radius:var(--radius)}
+  .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:20}
+  .sheet.open{display:flex}
+  .sheet .box{background:#111830;width:100%;border-radius:24px 24px 0 0;padding:20px 18px 26px;
+    border-top:1px solid var(--line);max-height:88vh;overflow:auto}
+  .sheet h3{margin:0 0 6px;font-size:18px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:12px 0;color:var(--muted)}
+  .row b{color:var(--text)}
+  .qty{display:flex;align-items:center;gap:14px}
+  .qty button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card2);color:var(--text);font-size:19px;cursor:pointer}
+  .promo{display:flex;justify-content:space-between;align-items:center;background:var(--card);
+    border:1px dashed var(--gold);border-radius:14px;padding:11px 13px;margin:12px 0;cursor:pointer}
+  .promo.on{background:#422006}
+  .total{font-size:19px;font-weight:800;color:var(--gold)}
+  .buy{width:100%;padding:16px;border:0;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;
+    background:linear-gradient(120deg,#22c55e,#16a34a);color:#04150a;margin-top:8px}
+  .buy2{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  nav{position:fixed;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(5,1fr);
+    background:#111830ee;backdrop-filter:blur(12px);border:1px solid var(--line);
+    border-radius:20px;padding:9px 4px;z-index:15}
+  nav div{text-align:center;font-size:10.5px;color:var(--muted);cursor:pointer;font-weight:700}
+  nav .ic{font-size:20px;display:block;margin-bottom:2px}
+  nav .on{color:var(--accent)}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+    background:#052e16;color:#bbf7d0;border:1px solid var(--accent);padding:10px 16px;
+    border-radius:999px;font-weight:700;font-size:13px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">&#128241;</div>
+  <div>
+    <h1>&#128081; THU&#202; S&#7888; GI&#193; R&#7866;</h1>
+    <div class="sub"><span class="dot"></span><span id="hello">Shop t&#7921; &#273;&#7897;ng 24/7</span></div>
+  </div>
+  <div class="wallet" onclick="go('wallet')">&#128091; V&#237; ti&#7873;n<br><b>Xem s&#7889; d&#432;</b></div>
+</header>
+
+<div class="banner">
+  <span class="hot">&#128293; HOT</span>
+  <h2>Kh&#225;ch m&#7899;i gi&#7843;m 10%</h2>
+  <p>&#193;p d&#7909;ng m&#7885;i s&#7843;n ph&#7849;m, gi&#7843;m t&#7889;i &#273;a 15.000&#273;. Nh&#7845;n &#273;&#7875; sao ch&#233;p m&#227;:</p>
+  <span class="code" onclick="copyText('CHAO10')">&#127903;&#65039; CHAO10 &#128203;</span>
+</div>
+
+<div class="grid4">
+  <div class="qa" onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
+  <div class="qa" onclick="go('rentals')"><span class="ic">&#129534;</span>L&#7883;ch s&#7917; s&#7889;</div>
+  <div class="qa" onclick="go('shopee')"><span class="ic">&#127903;&#65039;</span>M&#227; Shopee</div>
+  <div class="qa" onclick="go('ai')"><span class="ic">&#129302;</span>Chat AI</div>
+</div>
+
+<div class="promise">
+  <div class="pr"><b>&#128737;&#65039; Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 8 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
+  <div class="pr"><b>&#9889; Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
+  <div class="pr"><b>&#127903;&#65039; M&#227; Shopee 0&#273;</b><span id="topcode">C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, c&#243; m&#227; m&#7899;i b&#225;o ngay.</span></div>
+  <div class="pr"><b>&#127974; N&#7841;p ti&#7873;n t&#7921; &#273;&#7897;ng</b>Qu&#233;t QR SePay, ti&#7873;n v&#224;o v&#237; trong ~30 gi&#226;y, kh&#244;ng c&#7847;n ch&#7901; admin.</div>
+</div>
+
+<input class="search" id="q" placeholder="&#128269; T&#236;m s&#7843;n ph&#7849;m..." oninput="render()">
+<div class="chips" id="chips"></div>
+<div class="sec">&#128717;&#65039; S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
+<div class="cards" id="cards"></div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="box" id="sheetBox"></div>
+</div>
+<div class="toast" id="toast">&#9989; &#272;&#227; sao ch&#233;p</div>
+
+<nav>
+  <div class="on"><span class="ic">&#128717;&#65039;</span>Shop</div>
+  <div onclick="go('rent')"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
+  <div onclick="go('topup')"><span class="ic">&#127974;</span>N&#7841;p ti&#7873;n</div>
+  <div onclick="go('wallet')"><span class="ic">&#128091;</span>V&#237; ti&#7873;n</div>
+  <div onclick="go('support')"><span class="ic">&#128172;</span>H&#7895; tr&#7907;</div>
+</nav>
+
+<script>
+const BOT = "Thuesoogiare_bot";
+const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 19, "available": 19}], "topCode": "100KHSDECW3T8DWO"};
+let cat = "all", current = null, qty = 1, promo = false;
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand();
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) document.getElementById("hello").textContent = "Xin ch\u00e0o " + u.first_name + " \u{1f338}";
+}
+if (DATA.topCode) document.getElementById("topcode").textContent =
+  "M\u00e3 m\u1edbi nh\u1ea5t: " + DATA.topCode + " \u2014 nh\u1ea5n \u{1f39f}\ufe0f M\u00e3 Shopee \u0111\u1ec3 xem t\u1ea5t c\u1ea3.";
+const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "\u0111";
+const catIcon = id => (DATA.categories.find(c => c.id === id) || {}).icon || "\u{1f6cd}\ufe0f";
+function go(action){ const url = "https://t.me/" + BOT + "?start=" + action;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url; }
+function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t);
+  const el = document.getElementById("toast"); el.textContent = "\u2705 \u0110\u00e3 sao ch\u00e9p: " + t;
+  el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1600);
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }
+function chips(){
+  const counts = {};
+  DATA.products.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
+  let h = `<div class="chip ${cat==="all"?"on":""}" onclick="setCat('all')">\u2728 T\u1ea5t c\u1ea3 (${DATA.products.length})</div>`;
+  DATA.categories.forEach(c => { if (counts[c.id])
+    h += `<div class="chip ${cat===c.id?"on":""}" onclick="setCat('${c.id}')">${c.icon} ${c.name} (${counts[c.id]})</div>`; });
+  document.getElementById("chips").innerHTML = h;
+}
+function setCat(id){ cat = id; render(); }
+function render(){
+  chips();
+  const q = document.getElementById("q").value.toLowerCase();
+  const list = DATA.products.filter(p =>
+    (cat === "all" || p.cat === cat) && p.name.toLowerCase().includes(q));
+  document.getElementById("cards").innerHTML = list.length ? list.map(p => `
+    <div class="card" onclick="openSheet('${p.id}')">
+      <div class="ic">${catIcon(p.cat)}</div>
+      <h3>${p.name}</h3>
+      <div class="price">${fmt(p.price)}</div>
+      <div class="stock">${p.available > 0 ? "\u2705 C\u00f2n " + p.available : "\u26d4 H\u1ebft h\u00e0ng"} \u00b7 giao t\u1ef1 \u0111\u1ed9ng</div>
+    </div>`).join("")
+    : `<div class="empty">\u{1f622} Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.<br>Nh\u1ea5n \u{1f4f1} Thu\u00ea s\u1ed1 \u0111\u1ec3 thu\u00ea s\u1ed1 nh\u1eadn OTP nh\u00e9!</div>`;
+}
+function total(){ let t = current.price * qty;
+  if (promo) t -= Math.min(15000, Math.round(t * 0.10)); return t; }
+function openSheet(id){ current = DATA.products.find(p => p.id === id); qty = 1; promo = false; drawSheet();
+  document.getElementById("sheet").classList.add("open"); }
+function closeSheet(){ document.getElementById("sheet").classList.remove("open"); }
+function drawSheet(){ const p = current;
+  document.getElementById("sheetBox").innerHTML = `
+    <div style="font-size:40px">${catIcon(p.cat)}</div>
+    <h3>${p.name}</h3>
+    <div style="color:var(--muted);font-size:13px">${p.desc || "Giao h\u00e0ng t\u1ef1 \u0111\u1ed9ng sau khi thanh to\u00e1n."}</div>
+    <div class="row"><span>\u{1f4b0} \u0110\u01a1n gi\u00e1</span><b>${fmt(p.price)}</b></div>
+    <div class="row"><span>\u{1f4e6} C\u00f2n l\u1ea1i</span><b>${p.available}</b></div>
+    <div class="row"><span>\u{1f522} S\u1ed1 l\u01b0\u1ee3ng</span>
+      <span class="qty"><button onclick="chg(-1)">\u2212</button><b>${qty}</b><button onclick="chg(1)">+</button></span></div>
+    <div class="promo ${promo?"on":""}" onclick="promo=!promo;drawSheet()">
+      <span>\u{1f39f}\ufe0f M\u00e3 <b>CHAO10</b> gi\u1ea3m 10% (t\u1ed1i \u0111a 15k)</span><b>${promo?"\u2705 \u0110ang d\u00f9ng":"Nh\u1ea5n \u0111\u1ec3 d\u00f9ng"}</b></div>
+    <div class="row"><span>T\u1ed5ng thanh to\u00e1n</span><span class="total">${fmt(total())}</span></div>
+    <button class="buy" onclick="buy()">\u{1f45b} Thanh to\u00e1n b\u1eb1ng v\u00ed</button>
+    <button class="buy buy2" onclick="go('topup')">\u{1f3e6} N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed</button>
+    <button class="buy buy2" onclick="closeSheet()">\u0110\u00f3ng</button>`;
+}
+function chg(d){ qty = Math.max(1, Math.min(current.available || 1, qty + d)); drawSheet(); }
+function buy(){ go("buy_" + current.id + "_" + qty + (promo ? "_CHAO10" : "")); }
+render();
+</script>
+</body>
+</html>
