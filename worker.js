@@ -5,6 +5,8 @@
 //   BOT_TOKEN    = token bot Telegram (xác thực initData Mini App)
 //   ADMIN_SECRET = chuỗi bí mật dài tự đặt (quản trị ví Token)
 //   GROQ_KEY     = (tùy chọn) key Groq free cho mức Rất cao trả lời ngay
+//   FREEPI_KEY   = key Freepi (DeepSeek V4.1 Flash, mô hình DeepSeek duy nhất
+//                  Freepi hiện có theo GET /v1/models)
 //   VIOTP_KEY    = token API ViOTP (thuê số trong Mini App, trừ ví VND)
 //   SEPAY_TOKEN  = token API SePay (kiểm tra nạp tiền tự động)
 //   MARKUP_PERCENT = (tùy chọn, không phải secret) % lợi nhuận dự phòng;
@@ -20,6 +22,8 @@ const MODELS = {
          model: "gpt-6.3-astra", key: "FOSTA_KEY" },
   limited: { url: "https://api.openai.com/v1/chat/completions",
              model: "gpt-4o-mini", key: "OPENAI_KEY" },
+  deepseek: { url: "https://inference.freepi.ai/v1/chat/completions",
+              model: "deepseek-v4.1-flash", key: "FREEPI_KEY" },
 };
 const GROQ = { url: "https://api.groq.com/openai/v1/chat/completions",
                model: "openai/gpt-oss-120b", key: "GROQ_KEY" };
@@ -150,7 +154,14 @@ async function callModel(cfg, env, messages, maxTokens, isLimited) {
   });
   const data = await res.json().catch(() => ({}));
   const reply = data?.choices?.[0]?.message?.content?.trim();
-  return res.ok && reply ? reply : null;
+  if (!res.ok || !reply) return null;
+  // Freepi có thể đòi đồng ý điều khoản: không tự đồng ý thay người dùng.
+  const low = reply.toLowerCase();
+  if (cfg.key === "FREEPI_KEY" && ((low.includes("i agree") &&
+      /reply|type|send|terms|consent/.test(low)) ||
+      low.includes("consent required") || low.includes("accept the terms")))
+    return null;
+  return reply;
 }
 async function handleChat(request, env, body) {
   const prompt = String(body.prompt || "").slice(0, 6000);
@@ -189,10 +200,16 @@ async function handleChat(request, env, body) {
     ]});
   else messages.push({ role: "user", content: prompt });
 
-  const cfg = MODELS[body.model] || MODELS.claude;
+  let cfg = MODELS[body.model] || MODELS.claude;
+  // DeepSeek text-only: gửi ảnh thì chạy Claude (đọc ảnh) thay thế.
+  if (body.model === "deepseek" && hasImage) cfg = MODELS.claude;
+  const groqFast = (body.level === 3 || body.level === "xhigh") &&
+    !hasImage && env.GROQ_KEY;
+  if (body.model === "deepseek" && !hasImage && !groqFast && !env.FREEPI_KEY)
+    return json({ error: "freepi_not_configured" }, 501);
   let reply = null;
   // Rất cao = trả lời ngay: Groq siêu nhanh trước nếu có GROQ_KEY (không ảnh).
-  if ((body.level === 3 || body.level === "xhigh") && !hasImage && env.GROQ_KEY)
+  if (groqFast)
     reply = await callModel(GROQ, env, messages, Math.min(1500, maxTokens), false)
       .catch(() => null);
   if (!reply)
