@@ -225,6 +225,21 @@
   .aMath{text-align:center;background:var(--c-sur);border:1px solid var(--c-line);
     border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:16.5px;
     font-weight:600;line-height:1.7;overflow-x:auto;white-space:nowrap}
+  .aSvg,.aImg{margin:0 0 10px;border:1px solid var(--c-line);border-radius:16px;overflow:hidden;background:var(--c-sur)}
+  .aSvgView{display:grid;place-items:center;padding:14px;
+    background:repeating-conic-gradient(#00000014 0% 25%,transparent 0% 50%) 0 0/18px 18px}
+  .aSvgView svg{max-width:100%;max-height:340px;width:auto;height:auto;display:block}
+  .aImg img{max-width:100%;width:100%;height:auto;display:block;margin:0;border-radius:0;cursor:zoom-in}
+  .aImg figcaption{padding:8px 12px;font-size:12.5px;color:var(--c-mut)}
+  .aImg .aImgErr{display:none;padding:12px;font-size:13px}
+  .aImg.broken img{display:none}.aImg.broken .aImgErr{display:block}
+  .aSvgBar{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--c-line)}
+  .aSvgBar button{min-height:38px;padding:7px 13px;border-radius:999px;border:1px solid var(--c-line);
+    background:transparent;color:var(--c-text);font-size:12.5px;font-weight:650;cursor:pointer;font-family:inherit}
+  .aSvgBar button:active{background:var(--c-hov)}
+  .aSvgCode{display:none;margin:0;padding:12px;overflow-x:auto;border-top:1px solid var(--c-line);
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.55;white-space:pre}
+  .aSvg.open .aSvgCode{display:block}
   .aMeta{font-size:12px;color:var(--c-mut);margin-top:8px}
   .aActs{display:flex;gap:6px;margin-top:7px}
   .aActs button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--c-line);
@@ -1314,27 +1329,162 @@ function tex(s){
   return s.split("\n").map(x => x.replace(/\s+/g, " ").trim())
     .filter(x => x !== "").join("\n").trim();
 }
+const SVG_TAGS = {svg:1,g:1,defs:1,path:1,rect:1,circle:1,ellipse:1,line:1,polyline:1,
+  polygon:1,text:1,tspan:1,lineargradient:1,radialgradient:1,stop:1,title:1,desc:1,use:1,
+  clippath:1,mask:1,pattern:1,symbol:1,marker:1};
+const SVG_ATTRS = {viewbox:1,xmlns:1,width:1,height:1,x:1,y:1,x1:1,y1:1,x2:1,y2:1,cx:1,cy:1,
+  r:1,rx:1,ry:1,d:1,points:1,transform:1,fill:1,"fill-opacity":1,"fill-rule":1,stroke:1,
+  "stroke-width":1,"stroke-opacity":1,"stroke-linecap":1,"stroke-linejoin":1,
+  "stroke-dasharray":1,"stroke-dashoffset":1,opacity:1,"font-family":1,"font-size":1,
+  "font-weight":1,"font-style":1,"text-anchor":1,"letter-spacing":1,"dominant-baseline":1,
+  offset:1,"stop-color":1,"stop-opacity":1,gradientunits:1,gradienttransform:1,
+  spreadmethod:1,fx:1,fy:1,id:1,class:1,style:1,href:1,"clip-path":1,"clip-rule":1,
+  mask:1,"marker-start":1,"marker-mid":1,"marker-end":1,preserveaspectratio:1,
+  patternunits:1,patterntransform:1,viewbox2:1};
+function cleanSvg(src){
+  src = String(src).replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<\?[\s\S]*?\?>/g, "").replace(/<!DOCTYPE[^>]*>/gi, "")
+    .replace(/<(script|foreignObject|iframe|style|object|embed|form|image|animate|set)\b[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<(script|foreignObject|iframe|style|object|embed|form|image|animate|set)\b[^>]*\/?>/gi, "");
+  const start = src.search(/<svg\b/i);
+  if (start < 0) return "";
+  src = src.slice(start);
+  const end = src.toLowerCase().lastIndexOf("</svg>");
+  if (end >= 0) src = src.slice(0, end + 6);
+  let out = "", last = 0, m;
+  const re = /<\/?([a-zA-Z][\w:-]*)((?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    last = m.index + m[0].length;
+    const tag = m[1].toLowerCase();
+    if (!SVG_TAGS[tag]) continue;
+    if (m[0].startsWith("</")) { out += "</" + tag + ">"; continue; }
+    let attrs = "";
+    const are = /([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let a;
+    while ((a = are.exec(m[2] || ""))) {
+      const name = a[1].toLowerCase();
+      let val = a[2] !== undefined ? a[2] : (a[3] !== undefined ? a[3] : (a[4] || ""));
+      if (!SVG_ATTRS[name] || name.startsWith("on")) continue;
+      if (name === "href" && !/^#[\w-]+$/.test(val.trim())) continue;
+      if (/javascript:|data:text|expression\s*\(/i.test(val)) continue;
+      if (name === "style") {
+        val = val.split(";").filter(p =>
+          /^\s*(fill|stroke|stroke-width|opacity|font-family|font-size|font-weight|text-anchor)\s*:/i.test(p)
+          && !/url\s*\(/i.test(p)).join(";");
+        if (!val) continue;
+      }
+      const canon = name === "viewbox" ? "viewBox"
+        : name === "gradientunits" ? "gradientUnits"
+        : name === "gradienttransform" ? "gradientTransform"
+        : name === "spreadmethod" ? "spreadMethod"
+        : name === "preserveaspectratio" ? "preserveAspectRatio"
+        : name === "patternunits" ? "patternUnits"
+        : name === "patterntransform" ? "patternTransform"
+        : name === "clippath" ? "clipPath" : name;
+      attrs += " " + canon + '="' + esc(val) + '"';
+    }
+    if (tag === "svg" && !/xmlns=/.test(attrs))
+      attrs += ' xmlns="http://www.w3.org/2000/svg"';
+    out += "<" + (tag === "lineargradient" ? "linearGradient"
+      : tag === "radialgradient" ? "radialGradient"
+      : tag === "clippath" ? "clipPath" : tag) + attrs + (m[3] ? "/>" : ">");
+  }
+  out += esc(src.slice(last));
+  return /<svg\b/i.test(out) ? out : "";
+}
+function svgCard(src){
+  const clean = cleanSvg(src);
+  if (!clean) return "";
+  return '<div class="aSvg"><div class="aSvgView">' + clean + '</div>'
+    + '<div class="aSvgBar"><button onclick="downloadSvgPng(this)">T\u1ea3i PNG</button>'
+    + '<button onclick="toggleSvgCode(this)">Xem m\u00e3</button>'
+    + '<button onclick="copySvgCode(this)">Sao ch\u00e9p m\u00e3</button></div>'
+    + '<pre class="aSvgCode">' + esc(String(src).trim()) + '</pre></div>';
+}
+function toggleSvgCode(btn){
+  const box = btn.closest(".aSvg");
+  box.classList.toggle("open");
+  btn.textContent = box.classList.contains("open") ? "\u1ea8n m\u00e3" : "Xem m\u00e3";
+}
+function copySvgCode(btn){
+  const code = btn.closest(".aSvg").querySelector(".aSvgCode").textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(code);
+  btn.textContent = "\u2713 \u0110\u00e3 ch\u00e9p";
+  setTimeout(() => btn.textContent = "Sao ch\u00e9p m\u00e3", 1500);
+}
+function downloadSvgPng(btn){
+  const svg = btn.closest(".aSvg").querySelector("svg");
+  if (!svg) return;
+  btn.textContent = "\u0110ang t\u1ea1o PNG...";
+  const vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+  let w = parseFloat(svg.getAttribute("width")) || (vb[2] > 0 ? vb[2] : 800);
+  let h = parseFloat(svg.getAttribute("height")) || (vb[3] > 0 ? vb[3] : 800);
+  const scale = Math.min(3, 1024 / Math.max(w, h));
+  if (scale > 1) { w = Math.round(w * scale); h = Math.round(h * scale); }
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("width", w); clone.setAttribute("height", h);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  const url = URL.createObjectURL(new Blob(
+    [new XMLSerializer().serializeToString(clone)], {type:"image/svg+xml;charset=utf-8"}));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    c.toBlob(async blob => {
+      btn.textContent = "T\u1ea3i PNG";
+      if (!blob) return;
+      const file = new File([blob], "astral-anh.png", {type:"image/png"});
+      if (navigator.canShare && navigator.canShare({files:[file]})) {
+        try { await navigator.share({files:[file]}); return; } catch (e) {}
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "astral-anh.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, "image/png");
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); btn.textContent = "T\u1ea3i PNG"; };
+  img.src = url;
+}
 function md(text){
   const parts = String(text).split(/```(\w*)\n?/);
   let h = "";
   for (let i = 0; i < parts.length; i++) {
     if (i % 3 === 2) {
+      if ((parts[i-1] || "").toLowerCase() === "svg" && /<svg\b/i.test(parts[i])) {
+        h += svgCard(parts[i]) || blocks(parts[i]);
+        continue;
+      }
       h += '<div class="aCode"><div class="aCodeTop"><span>' + esc(parts[i-1] || "code")
         + '</span><button style="border:0;background:transparent;color:var(--c-mut);cursor:pointer;font-size:12px;font-weight:600;min-height:32px" onclick="copyCode(this)">Sao ch\u00e9p</button></div>'
         + '<pre><code>' + esc(parts[i].replace(/\n$/,"")) + '</code></pre></div>';
     } else if (i % 3 === 0) {
-      const seg = parts[i], re = /\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g;
-      let last = 0, m;
-      while ((m = re.exec(seg))) {
-        h += blocks(seg.slice(last, m.index));
-        const f = tex(m[1] !== undefined ? m[1] : m[2]);
-        if (f) h += '<div class="aMath">' + esc(f).replace(/\n/g, "<br>") + '</div>';
-        last = m.index + m[0].length;
+      const rawSeg = parts[i], svgRe = /<svg\b[\s\S]*?<\/svg\s*>/gi;
+      let svgLast = 0, svgM;
+      while ((svgM = svgRe.exec(rawSeg))) {
+        h += mdText(rawSeg.slice(svgLast, svgM.index));
+        h += svgCard(svgM[0]);
+        svgLast = svgM.index + svgM[0].length;
       }
-      h += blocks(seg.slice(last));
+      h += mdText(rawSeg.slice(svgLast));
     }
   }
   return h;
+  function mdText(seg){
+      const re = /\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g;
+      let out = "";
+      let last = 0, m;
+      while ((m = re.exec(seg))) {
+        out += blocks(seg.slice(last, m.index));
+        const f = tex(m[1] !== undefined ? m[1] : m[2]);
+        if (f) out += '<div class="aMath">' + esc(f).replace(/\n/g, "<br>") + '</div>';
+        last = m.index + m[0].length;
+      }
+      out += blocks(seg.slice(last));
+      return out;
+  }
   function blocks(seg){
     return seg.split(/\n{2,}/).map(block => {
       const lines = block.split("\n").filter(x => x.trim() !== "");
@@ -1343,11 +1493,21 @@ function md(text){
         return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*[-*\u2022]\s+/,"")) + "</li>").join("") + "</ul>";
       if (/^#{1,3}\s/.test(lines[0]) && lines.length === 1)
         return "<h3>" + inline(lines[0].replace(/^#{1,3}\s/,"")) + "</h3>";
+      if (lines.length === 1 && /^!\[[^\]]*\]\(https:\/\/[^\s)]+\)$/.test(lines[0].trim()))
+        return inline(lines[0].trim());
       return "<p>" + lines.map(inline).join("<br>") + "</p>";
     }).join("");
   }
   function inline(s){
-    const maths = [];
+    const maths = [], imgs = [];
+    s = String(s).replace(/!\[([^\]]*)\]\((https:\/\/[^\s)"'<>]+)\)/g, (m, alt, url) => {
+      imgs.push('<figure class="aImg"><a href="' + esc(url) + '" target="_blank" rel="noopener">'
+        + '<img src="' + esc(url) + '" alt="' + esc(alt || "\u1ea2nh") + '" loading="lazy" '
+        + 'onerror="this.closest(\'.aImg\').classList.add(\'broken\')"></a>'
+        + '<div class="aImgErr">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c \u1ea3nh. <a href="' + esc(url)
+        + '" target="_blank" rel="noopener">M\u1edf li\u00ean k\u1ebft \u1ea3nh</a></div>'
+        + (alt ? '<figcaption>' + esc(alt) + '</figcaption>' : '') + '</figure>');
+      return "\u0003" + (imgs.length - 1) + "\u0004"; });
     s = String(s).replace(/\\\(([\s\S]*?)\\\)|\$([^$\n]+)\$/g, (m, a, b) => {
       maths.push(tex(a !== undefined ? a : b));
       return "\u0001" + (maths.length - 1) + "\u0002"; });
@@ -1355,7 +1515,8 @@ function md(text){
     return esc(s)
       .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\u0001(\d+)\u0002/g, (m, i) => esc(maths[+i]));
+      .replace(/\u0001(\d+)\u0002/g, (m, i) => esc(maths[+i]))
+      .replace(/\u0003(\d+)\u0004/g, (m, i) => imgs[+i]);
   }
 }
 function copyCode(btn){
@@ -1706,6 +1867,11 @@ async function runAi(q, image){
     aiModel.name + ". T\u00ednh c\u00e1ch c\u1ee9ng r\u1eafn, th\u1eb3ng th\u1eafn, kh\u00f4ng n\u1ecbnh, kh\u00f4ng v\u00f2ng vo, v\u1eabn l\u1ecbch s\u1ef1, kh\u00f4ng ch\u1eedi b\u1eady. " +
     LEVELS[aiLevel].note + " Khi vi\u1ebft c\u00f4ng th\u1ee9c to\u00e1n/ho\u00e1, d\u00f9ng k\u00fd hi\u1ec7u Unicode d\u1ec5 \u0111\u1ecdc tr\u1ef1c ti\u1ebfp " +
     "(v\u00ed d\u1ee5 Zn\u00b2\u207a, H\u2082SO\u2084, \u2192, \u21cc, \u221a, 1/2), tuy\u1ec7t \u0111\u1ed1i kh\u00f4ng d\u00f9ng LaTeX th\u00f4 nh\u01b0 \\mathrm, \\rightarrow, \\[ \\], $...$. " +
+    "Khi ng\u01b0\u1eddi d\u00f9ng xin logo, \u1ea3nh, h\u00ecnh minh h\u1ecda, bi\u1ec3u t\u01b0\u1ee3ng ho\u1eb7c s\u01a1 \u0111\u1ed3 \u0111\u01a1n gi\u1ea3n, h\u00e3y g\u1eedi \u1ea3nh th\u1eadt b\u1eb1ng c\u00e1ch " +
+    "tr\u1ea3 m\u1ed9t SVG ho\u00e0n ch\u1ec9nh, t\u1ef1 ch\u1ee9a (viewBox r\u00f5 r\u00e0ng, ch\u1ec9 d\u00f9ng path/rect/circle/text/gradient, kh\u00f4ng script, " +
+    "kh\u00f4ng \u1ea3nh/link ngo\u00e0i) \u0111\u1eb7t trong kh\u1ed1i ```svg ... ``` \u0111\u1ec3 \u1ee9ng d\u1ee5ng hi\u1ec3n th\u1ecb th\u00e0nh \u1ea3nh xem v\u00e0 t\u1ea3i \u0111\u01b0\u1ee3c; " +
+    "k\u00e8m 1-2 c\u00e2u m\u00f4 t\u1ea3 ng\u1eafn, tuy\u1ec7t \u0111\u1ed1i kh\u00f4ng n\u00f3i kh\u00f4ng th\u1ec3 g\u1eedi \u1ea3nh. Ch\u1ec9 khi ng\u01b0\u1eddi d\u00f9ng \u0111\u00f2i \u1ea3nh ch\u1ee5p th\u1eadt " +
+    "m\u1edbi n\u00f3i r\u00f5 gi\u1edbi h\u1ea1n kh\u00f4ng ch\u1ee5p/t\u1ea1o \u1ea3nh ch\u1ee5p \u0111\u01b0\u1ee3c v\u00e0 g\u1ee3i \u00fd m\u00f4 t\u1ea3 chi ti\u1ebft ho\u1eb7c b\u1ea3n minh h\u1ecda SVG thay th\u1ebf. " +
     "Tr\u1ea3 l\u1eddi b\u1eb1ng ti\u1ebfng Vi\u1ec7t.";
   try {
     const text = await askBackend(system, q, image, t => {
