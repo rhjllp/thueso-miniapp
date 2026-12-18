@@ -222,7 +222,7 @@
 
 <script>
 const BOT = "Thuesoogiare_bot";
-const AI_BACKEND = "";
+const AI_BACKEND = "https://thueso-ai.syn026617.workers.dev";
 const DATA = {"categories": [{"id": "google-ai", "name": "Google AI PRO & ULTRA", "icon": "\u{1f310}"}, {"id": "chatgpt", "name": "CHATGPT", "icon": "\u{1f916}"}, {"id": "bot-telegram", "name": "Bot Telegram", "icon": "\u2708\ufe0f"}, {"id": "api-codex", "name": "API Codex", "icon": "\u{1f9e9}"}, {"id": "claude", "name": "Claude", "icon": "\u2733\ufe0f"}, {"id": "gemini", "name": "Gemini", "icon": "\u264a"}, {"id": "capcut", "name": "Capcut", "icon": "\u{1f3ac}"}, {"id": "canva", "name": "Canva", "icon": "\u{1f3a8}"}, {"id": "grok", "name": "Grok", "icon": "\u{1f300}"}, {"id": "heygen", "name": "Heygen", "icon": "\u{1f3a5}"}, {"id": "dreamina", "name": "Dreamina", "icon": "\u{1f4ad}"}, {"id": "veo3", "name": "VEO 3", "icon": "\u{1f39e}\ufe0f"}, {"id": "notion", "name": "Notion", "icon": "\u{1f4d3}"}, {"id": "gamma", "name": "Gamma AI", "icon": "\u{1f537}"}, {"id": "duolingo", "name": "Duolingo", "icon": "\u{1f989}"}, {"id": "figma", "name": "Figma", "icon": "\u{1f58c}\ufe0f"}, {"id": "zoom", "name": "Zoom", "icon": "\u{1f4f9}"}, {"id": "scribd", "name": "Scribd", "icon": "\u{1f4da}"}, {"id": "wink", "name": "Wink", "icon": "\u2728"}, {"id": "key-windows", "name": "Key Windows", "icon": "\u{1fa9f}"}, {"id": "vpn", "name": "VPN", "icon": "\u{1f511}"}, {"id": "muse-ai", "name": "Muse AI", "icon": "\u303d\ufe0f"}, {"id": "locket", "name": "Locket", "icon": "\u{1f49b}"}], "products": [{"id": "sp1797505332", "cat": "chatgpt", "name": "chatgpt API 20M 10000\u0111 KBH", "price": 10000, "desc": "KBH", "stock": [], "qty": 18, "available": 18}]};
 let cat = "all", current = null, qty = 1, promo = false;
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -400,14 +400,15 @@ function voiceInput(){
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function askOnce(system, q, image){
   if (AI_BACKEND) {
-    const res = await fetch(AI_BACKEND, {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({model: aiModel.id, level: aiLevel,
-        system: system, history: chatHistory.slice(-12), prompt: q,
-        image: image || null, max_tokens: LEVELS[aiLevel].tokens})});
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.reply) throw {status: res.status};
-    return data.reply;
+    try {
+      const res = await fetch(AI_BACKEND, {method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({model: aiModel.id, level: aiLevel,
+          system: system, history: chatHistory.slice(-12), prompt: q,
+          image: image || null, max_tokens: LEVELS[aiLevel].tokens})});
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.reply) return data.reply;
+    } catch (e) { /* Worker ch\u01b0a c\u00f3 secret/l\u1ed7i: r\u01a1i xu\u1ed1ng ngu\u1ed3n free */ }
   }
   if (image) {
     const res = await fetch("https://text.pollinations.ai/openai", {method:"POST",
