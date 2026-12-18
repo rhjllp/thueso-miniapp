@@ -127,6 +127,12 @@
   .countBar i{display:block;height:100%;background:var(--accent);transition:width 1s linear}
   .errBox{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:16px;
     padding:15px;line-height:1.55;font-size:14px}
+  .flashBanner{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;
+    border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:800;
+    display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+  .flashBanner .cd{margin-left:auto;background:rgba(255,255,255,.22);
+    border-radius:999px;padding:5px 11px;font-variant-numeric:tabular-nums;
+    white-space:nowrap}
   .menuRow{display:flex;align-items:center;gap:12px;background:var(--card);
     border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px;
     cursor:pointer;font-weight:700;box-shadow:var(--shadow)}
@@ -608,13 +614,37 @@ async function loadVnd(){
 async function openRent(){
   if (!tgInitData()) { showPage("\u{1f4f1} Thu\u00ea s\u1ed1 nh\u1eadn OTP", needLoginHtml(), "navRent"); return; }
   showPage("\u{1f4f1} Thu\u00ea s\u1ed1 nh\u1eadn OTP",
+    '<div id="svcFlash"></div>' +
     '<input class="search" id="svcQ" placeholder="\u{1f50d} T\u00ecm d\u1ecbch v\u1ee5: Shopee, Facebook, TikTok..." ' +
     'oninput="loadServices()"><div id="svcList"><div class="empty">\u23f3 \u0110ang t\u1ea3i b\u1ea3ng gi\u00e1...</div></div>',
     "navRent");
   loadVnd();
   loadServices();
 }
-let svcSeq = 0;
+let svcSeq = 0, flashTimer = null;
+function drawFlashBanner(fs){
+  const el = document.getElementById("svcFlash");
+  if (flashTimer) { clearInterval(flashTimer); flashTimer = null; }
+  if (!el) return;
+  if (!fs || !fs.discount_percent || fs.until * 1000 <= Date.now()) {
+    el.innerHTML = ""; return;
+  }
+  const tick = () => {
+    const box = document.getElementById("svcFlash");
+    if (!box) { clearInterval(flashTimer); flashTimer = null; return; }
+    const left = Math.max(0, Math.floor(fs.until - Date.now() / 1000));
+    if (!left) { box.innerHTML = ""; clearInterval(flashTimer);
+      flashTimer = null; loadServices(); return; }
+    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60),
+          sec = left % 60, pad = n => String(n).padStart(2, "0");
+    box.innerHTML = '<div class="flashBanner"><span>\u26a1 FLASH SALE gi\u1ea3m ' +
+      fs.discount_percent + '% to\u00e0n b\u1ed9 thu\u00ea s\u1ed1!</span>' +
+      '<span class="cd">\u23f3 ' + (h ? h + ":" : "") + pad(m) + ":" + pad(sec) +
+      '</span></div>';
+  };
+  tick();
+  flashTimer = setInterval(tick, 1000);
+}
 async function loadServices(){
   const qEl = document.getElementById("svcQ");
   if (!qEl) return;
@@ -627,6 +657,7 @@ async function loadServices(){
     return;
   }
   svcList = r.data.services || [];
+  drawFlashBanner(r.data.flash_sale || null);
   if (r.data.balance !== undefined) { vndBal = r.data.balance; drawVndChip(); }
   document.getElementById("svcList").innerHTML =
     '<div style="color:var(--muted);font-size:13px;margin-bottom:10px">\u{1f45b} S\u1ed1 d\u01b0 v\u00ed: <b style="color:var(--text)">' +

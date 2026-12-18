@@ -7,9 +7,10 @@
 //   GROQ_KEY     = (tùy chọn) key Groq free cho mức Rất cao trả lời ngay
 //   VIOTP_KEY    = token API ViOTP (thuê số trong Mini App, trừ ví VND)
 //   SEPAY_TOKEN  = token API SePay (kiểm tra nạp tiền tự động)
-//   MARKUP_PERCENT = (tùy chọn, không phải secret) % lợi nhuận thuê số;
-//                    không đặt thì mặc định 55. Bot đang dùng 45 trong
-//                    settings.json — đặt 45 nếu muốn giá app = giá bot.
+//   MARKUP_PERCENT = (tùy chọn, không phải secret) % lợi nhuận dự phòng;
+//                    bot đồng bộ markup/flash sale thật vào bảng meta D1
+//                    qua POST /admin/pricing, meta có thì ưu tiên meta,
+//                    không thì biến này, không nữa thì mặc định 55.
 // Binding D1 tên DB gắn vào database thueso-db. Xem WORKER_SETUP.md.
 // Không có DB/BOT_TOKEN thì chat chạy như cũ, không trừ Token.
 const MODELS = {
@@ -306,12 +307,49 @@ async function changeVnd(db, uid, amount, kind, reason) {
   await addVndTx(db, uid, amount, kind, reason, balance);
   return balance;
 }
-function markupPercent(env) {
-  const v = Number(env.MARKUP_PERCENT);
-  return Number.isFinite(v) && v >= 0 && v <= 500 ? v : 55;
+// Giá bán đồng bộ từ bot: meta D1 (markup_percent/flash_sale) ưu tiên,
+// không có thì env.MARKUP_PERCENT, không nữa thì 55.
+function validMarkup(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 && n <= 500 ? n : null;
 }
-const sellPrice = (env, cost) =>
-  Math.ceil((Number(cost) * (1 + markupPercent(env) / 100)) / 100) * 100;
+function activeFlashSale(fs) {
+  if (!fs || typeof fs !== "object") return null;
+  const discount = Number(fs.discount_percent);
+  const until = Number(fs.until);
+  if (!Number.isFinite(discount) || discount <= 0 || discount > 100 ||
+      !Number.isFinite(until) || until <= nowSec()) return null;
+  return { discount_percent: discount, until };
+}
+async function getPricing(env) {
+  let markup = validMarkup(env.MARKUP_PERCENT);
+  let flashSale = null;
+  if (env.DB) {
+    await ensureTables(env.DB);
+    const rows = await env.DB.prepare(
+      "SELECT key, value FROM meta WHERE key IN ('markup_percent', 'flash_sale')")
+      .all();
+    for (const row of rows.results || []) {
+      if (row.key === "markup_percent") {
+        const v = validMarkup(row.value);
+        if (v !== null) markup = v;
+      } else if (row.key === "flash_sale") {
+        try { flashSale = activeFlashSale(JSON.parse(row.value)); }
+        catch { flashSale = null; }
+      }
+    }
+  }
+  return { markup_percent: markup === null ? 55 : markup,
+           flash_sale: flashSale };
+}
+// Như bot: giá gốc + markup, trừ flash sale trên giá sau markup,
+// làm tròn lên tới 100đ.
+function sellPrice(pricing, cost) {
+  let raw = Number(cost) * (1 + pricing.markup_percent / 100);
+  if (pricing.flash_sale)
+    raw *= 1 - pricing.flash_sale.discount_percent / 100;
+  return Math.ceil(raw / 100) * 100;
+}
 async function viotpCall(env, method, path, body) {
   const res = await fetch("https://api.viotp.net" + path, {
     method,
@@ -333,7 +371,7 @@ async function fetchServices(env) {
   const list = r.data
     .filter(x => x && x.id !== undefined && Number(x.price) > 0)
     .map(x => ({ id: Number(x.id), name: String(x.name || ""),
-                 cost: Number(x.price), price: sellPrice(env, x.price) }))
+                 cost: Number(x.price) }))
     .sort((a, b) => (a.id === 4 ? -1 : b.id === 4 ? 1
                      : a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
   servicesCache = { ts: Date.now(), list };
@@ -345,10 +383,13 @@ async function handleServices(env, body) {
   if (!env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
   const list = await fetchServices(env).catch(() => null);
   if (!list) return json({ error: "viotp_error" }, 502);
+  const pricing = await getPricing(env);
   const q = String(body.q || "").trim().toLowerCase();
   const out = (q ? list.filter(x => x.name.toLowerCase().includes(q)) : list)
-    .slice(0, 50);
-  return json({ services: out, markup_percent: markupPercent(env),
+    .slice(0, 50)
+    .map(x => ({ ...x, price: sellPrice(pricing, x.cost) }));
+  return json({ services: out, markup_percent: pricing.markup_percent,
+                flash_sale: pricing.flash_sale,
                 balance: await vndBalance(env.DB, auth.user.uid) });
 }
 async function handleRent(env, body) {
@@ -357,8 +398,10 @@ async function handleRent(env, body) {
   if (!env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
   const serviceId = Math.trunc(Number(body.service_id) || 0);
   const list = await fetchServices(env).catch(() => null);
-  const svc = list && list.find(x => x.id === serviceId);
-  if (!svc) return json({ error: "service_not_found" }, 404);
+  const found = list && list.find(x => x.id === serviceId);
+  if (!found) return json({ error: "service_not_found" }, 404);
+  const pricing = await getPricing(env);
+  const svc = { ...found, price: sellPrice(pricing, found.cost) };
   const uid = auth.user.uid;
   // Giữ tiền nguyên tử trước khi gọi ViOTP để không thuê trùng khi bấm 2 lần /
   // số dư đổi giữa chừng; ViOTP lỗi thì hoàn ngay, khách không mất tiền.
@@ -633,6 +676,31 @@ async function handleAdmin(request, env, body, path) {
       .bind(txId, nowSec()).run();
     return json({ ok: true, tx_id: txId,
                   claimed: !!(claim.meta && claim.meta.changes > 0) });
+  }
+  if (path === "/admin/pricing") {
+    // Bot đồng bộ giá bán: markup + flash sale vào meta để Mini App
+    // đổi giá theo bot (tự tăng/giảm 20 phút, /loinhuan, /flashsale).
+    const markup = validMarkup(body.markup_percent);
+    if (markup === null) return json({ error: "bad_markup" }, 400);
+    let flashSale = null;
+    if (body.flash_sale !== null && body.flash_sale !== undefined) {
+      flashSale = activeFlashSale(body.flash_sale);
+      // Flash sale đã hết hạn bot gửi kèm thì coi như tắt, không lỗi.
+      if (!flashSale && Number(body.flash_sale.until) > nowSec())
+        return json({ error: "bad_flash_sale" }, 400);
+    }
+    await env.DB.prepare(
+      "INSERT INTO meta (key, value) VALUES ('markup_percent', ?) " +
+      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(String(markup)).run();
+    if (flashSale)
+      await env.DB.prepare(
+        "INSERT INTO meta (key, value) VALUES ('flash_sale', ?) " +
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+        .bind(JSON.stringify(flashSale)).run();
+    else
+      await env.DB.prepare("DELETE FROM meta WHERE key = 'flash_sale'").run();
+    return json({ ok: true, markup_percent: markup, flash_sale: flashSale });
   }
   if (path === "/admin/orders") {
     const rows = await env.DB.prepare(
