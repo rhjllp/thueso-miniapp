@@ -312,6 +312,20 @@
   .logo svg{width:27px;height:27px;stroke-width:1.85}
   .logo:after{content:"";position:absolute;top:5px;left:7px;width:16px;height:7px;
     border-radius:99px;background:#ffffff55;transform:rotate(-18deg)}
+  /* Logo dong tmmo: nen trong suot, khong khung/bong, khong hieu ung them */
+  .brandBlock{min-width:0;flex:1 1 170px}
+  .tmmo-brand{display:block;width:clamp(120px,36vw,156px);max-width:100%;background:transparent}
+  .tmmo-brand img{display:block;width:100%;height:auto;aspect-ratio:3/1;
+    object-fit:contain;background:transparent}
+  .brandSub{color:var(--muted);font-size:13px;margin-top:4px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:359px){.brandBlock{flex:1 1 100%}}
+  .secBrand{display:flex;align-items:center;gap:14px}
+  .secBrand .secTxt{min-width:0}
+  .secBrand small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+  .tmmo-square{display:block;width:68px;flex:0 0 68px;background:transparent}
+  .tmmo-square img{display:block;width:100%;height:auto;aspect-ratio:1/1;
+    object-fit:contain;background:transparent}
   .wallet{font-family:inherit;min-height:52px;text-align:left;display:flex;align-items:center;gap:9px;
     border-radius:16px;transition:transform .12s,background .12s}
   .wallet:active{transform:scale(.97)} .wallet .ic svg{width:21px;height:21px;color:var(--accent)}
@@ -427,10 +441,13 @@
 <body>
 <div id="shopView">
 <header>
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
-  <div class="brandTxt">
-    <h1>Thu&#234; S&#7889; Gi&#225; R&#7867;</h1>
-    <div class="sub"><span class="dot"></span><span id="hello">Shop t&#7921; &#273;&#7897;ng 24/7</span></div>
+  <div class="brandBlock">
+    <picture class="tmmo-brand">
+      <source media="(prefers-reduced-motion: reduce)" srcset="./assets/tmmo.png">
+      <source type="image/webp" srcset="./assets/tmmo.webp">
+      <img src="./assets/tmmo.png" width="432" height="144" alt="tmmo" loading="eager">
+    </picture>
+    <div class="brandSub"><span class="dot"></span>Thu&#234; S&#7889; Gi&#225; R&#7867; &#183; <span id="hello">Shop t&#7921; &#273;&#7897;ng 24/7</span></div>
   </div>
   <button class="wallet" onclick="openWallet()" aria-label="M&#7903; v&#237; ti&#7873;n"><span class="ic" data-ic="wallet"></span><span>V&#237; ti&#7873;n<b id="walletBal">Xem s&#7889; d&#432;</b></span></button>
 </header>
@@ -461,7 +478,14 @@
 
 <div class="searchWrap" id="qWrap"><input class="search" id="q" placeholder="T&#236;m s&#7843;n ph&#7849;m..." oninput="render()"><button class="clearSearch" aria-label="X&#243;a t&#236;m ki&#7871;m" onclick="clearSearch('q',render)">&#10005;</button></div>
 <div class="chips" id="chips"></div>
-<div class="sec">S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
+<div class="sec secBrand">
+  <picture class="tmmo-square">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/tmmo-square.png">
+    <source type="image/webp" srcset="./assets/tmmo-square.webp">
+    <img src="./assets/tmmo-square.png" width="288" height="288" alt="tmmo" loading="lazy">
+  </picture>
+  <span class="secTxt">S&#7843;n ph&#7849;m n&#7893;i b&#7853;t<small>D&#7883;ch v&#7909; AI ch&#7885;n l&#7885;c</small></span>
+</div>
 <div class="cards" id="cards"></div>
 </div>
 
