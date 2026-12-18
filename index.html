@@ -295,43 +295,171 @@
   @media (max-width:480px){.aSug{grid-template-columns:1fr 1fr}.aModelBtn .ms{display:none}.aIcon{width:40px;height:40px;flex-basis:40px}.aLeft{font-size:11px;padding:7px 9px}}
   @media (prefers-reduced-motion:reduce){
     #chatView *,#chatView *::before{animation:none!important;transition:none!important}}
+
+  /* ---- Nang cap giao dien: giu nguyen nen/gradient goc o tren ---- */
+  html{overflow-x:hidden} body{overflow-x:hidden;font-size:15.5px;line-height:1.5;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
+  button,input,textarea{font-family:inherit} input,textarea{font-size:16px}
+  :focus-visible{outline:3px solid #16a34a55;outline-offset:2px}
+  .num,.price,.wallet b,.pgrid .v,.svc .pr,.balCard .v,.bigNum,.total,.rental b,
+  .code,.codeCard code,.aLeft,.aMeta,.aTimer{font-variant-numeric:tabular-nums}
+  .ic svg,.menuRow .ic svg,nav .ic svg,.qa .ic svg,.pr .ic svg{width:23px;height:23px;
+    display:block;margin:0 auto;stroke-width:1.85}
+  header{flex-wrap:wrap} header .brandTxt{min-width:0;flex:1 1 150px}
+  h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo{position:relative;overflow:hidden;color:#fff;flex:0 0 50px}
+  .logo svg{width:27px;height:27px;stroke-width:1.85}
+  .logo:after{content:"";position:absolute;top:5px;left:7px;width:16px;height:7px;
+    border-radius:99px;background:#ffffff55;transform:rotate(-18deg)}
+  .wallet{font-family:inherit;min-height:52px;text-align:left;display:flex;align-items:center;gap:9px;
+    border-radius:16px;transition:transform .12s,background .12s}
+  .wallet:active{transform:scale(.97)} .wallet .ic svg{width:21px;height:21px;color:var(--accent)}
+  .wallet b{display:block;font-size:16px;white-space:normal;word-break:break-all}
+  @media(max-width:359px){.wallet{flex:1 1 100%;margin-left:0}}
+  .banner{position:relative;overflow:hidden;border-radius:24px;padding:20px}
+  .banner>*{position:relative;z-index:1}
+  .banner .bannerDecor{position:absolute;z-index:0;right:-18px;top:50%;width:190px;height:150px;
+    transform:translateY(-50%);opacity:.5;pointer-events:none}
+  @media(max-width:374px){.banner .bannerDecor{width:120px;right:-42px;opacity:.32}}
+  .banner h2{font-size:26px} .banner p{font-size:14px;max-width:72%}
+  .ticketCode{display:inline-flex;align-items:center;gap:10px;margin-top:14px;min-height:48px;
+    background:#ffffff26;border:1.5px dashed #ffffffb3;padding:8px 10px 8px 16px;
+    border-radius:12px;font-weight:800;letter-spacing:1px;position:relative}
+  .ticketCode:before,.ticketCode:after{content:"";position:absolute;top:50%;width:14px;height:14px;
+    border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+  .ticketCode:before{left:-8px}.ticketCode:after{right:-8px}
+  .ticketCode button{min-width:104px;min-height:38px;border:0;border-radius:10px;background:#fff;
+    color:#14532d;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;
+    justify-content:center;gap:6px;transition:transform .12s}
+  .ticketCode button:active{transform:scale(.96)} .ticketCode svg{width:16px;height:16px}
+  .grid4{gap:10px}.qa{font-family:inherit;color:var(--text);min-height:86px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:7px;font-size:13px;border-radius:16px;transition:transform .12s}
+  .qa .ic{margin:0;color:var(--accent)} .qa.primary{background:#f0fdf4;border-color:#86efac;color:#14532d}
+  @media(max-width:339px){.grid4{grid-template-columns:1fr 1fr}}
+  .profile{border-radius:20px}.profile h3{font-size:17px}
+  .pgrid .v{font-size:17px;overflow-wrap:anywhere}.pgrid .k{font-size:12.5px}
+  .rental{align-items:flex-start}.rental .right{text-align:right;flex:0 1 auto}
+  .rental .st{font-size:12.5px;color:var(--muted);font-weight:700}
+  .miniCopy{min-width:44px;min-height:36px;border:1px solid var(--line);background:var(--card);
+    border-radius:10px;cursor:pointer;color:var(--accent);font-weight:800;padding:6px 9px}
+  .pr .ic{color:var(--accent);margin-bottom:7px}.pr .ic svg{margin:0}
+  .searchWrap{position:relative;margin-bottom:12px}
+  .searchWrap .search{margin:0;padding-right:52px;font-size:16px;min-height:52px}
+  .searchWrap.sticky{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:8;
+    background:var(--bg);padding:6px 0}
+  .clearSearch{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;
+    border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:19px;cursor:pointer;display:none}
+  .searchWrap.hasVal .clearSearch{display:block}
+  .sec{font-size:18px}.cards.single{grid-template-columns:1fr}
+  .cards.single .card{display:flex;align-items:center;gap:14px;text-align:left}
+  .cards.single .card h3{min-height:0;margin:0 0 4px}
+  .cards.single .card .grow{flex:1;min-width:0}.cards.single .card .buySide{text-align:right}
+  .card .ic{color:var(--accent)} .card .ic svg{width:30px;height:30px;margin:0}
+  .svc{min-height:60px;border-radius:16px;transition:transform .12s}.svc:active{transform:scale(.985)}
+  .svc .nm{font-size:15px;line-height:1.4}.svc .pinIc{color:var(--accent);flex:0 0 18px}
+  .svc .pinIc svg{width:17px;height:17px;display:block}
+  .balLine{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+  .balLine b{color:var(--text)} .balLine .refund{white-space:nowrap}
+  .skel{height:60px;border-radius:16px;border:1px solid var(--line);margin-bottom:10px;
+    background:linear-gradient(90deg,var(--soft) 35%,#ececf0 50%,var(--soft) 65%);
+    background-size:200% 100%;animation:skel 1.2s ease-in-out infinite}
+  @keyframes skel{from{background-position:180% 0}to{background-position:-20% 0}}
+  .codeCard{border-radius:16px;position:relative}
+  .copyBtn{min-height:44px;display:inline-flex;align-items:center;gap:6px;transition:transform .12s}
+  .copyBtn:active{transform:scale(.96)} .copyBtn svg{width:16px;height:16px}
+  .balCard{position:relative;overflow:hidden;border-radius:24px}
+  .balCard>*{position:relative;z-index:1}
+  .balCard .balDecor{position:absolute;z-index:0;right:-30px;top:0;width:180px;height:100%;
+    opacity:.45;pointer-events:none}
+  .balCard .v{font-size:34px;overflow-wrap:anywhere}
+  .amtBtn{min-height:52px;position:relative;transition:transform .12s}
+  .amtBtn:active{transform:scale(.96)}
+  .amtBtn.on{box-shadow:inset 0 0 0 2px #0d0d0d}
+  .amtBtn.on:after{content:"&#10003;";position:absolute;top:4px;right:7px;font-size:12px}
+  .fieldMsg{font-size:13px;margin:-4px 2px 10px;color:var(--muted)}
+  .fieldMsg.err{color:#dc2626;font-weight:700}.fieldMsg.ok{color:var(--accent);font-weight:700}
+  .qrBox{background:#fff;border-radius:20px;padding:18px 14px}
+  .qrBox img{border-radius:0;background:#fff;padding:8px}
+  .qrRows{text-align:left;margin-top:12px}
+  .qrRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+  .qrRow .k{flex:0 0 104px;color:var(--muted)} .qrRow .val{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+  .menuRow{min-height:58px}.menuRow .ic{color:var(--accent)}
+  .menuRow .ic svg{margin:0}.menuRow .arr{font-size:20px}
+  .idLine{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+  nav{bottom:calc(12px + env(safe-area-inset-bottom));padding:7px 6px;border-radius:24px}
+  nav>div{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;border-radius:17px;font-size:11px;transition:transform .12s,background .15s,color .15s}
+  nav>div:active{transform:scale(.94)} nav .ic{margin:0} nav .ic svg{width:22px;height:22px}
+  nav .on{background:#dcfce7;color:#14532d;font-weight:900}
+  .pageHead h2{font-size:22px}.backBtn{width:44px;height:44px;flex-basis:44px}
+  #pageView,#shopView{animation:pageIn .22s ease both}
+  @keyframes pageIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+  /* ASTRAL: header 2 hang, khong chong token/model */
+  .aWrap{height:100%;min-height:0}
+  .aTop{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;align-items:center;gap:2px}
+  .aModelBtn{justify-content:center;text-align:center;min-width:0}
+  .aModelBtn .mt{display:block;max-width:100%}
+  .aTop2{display:flex;align-items:center;gap:8px;padding:0 4px 8px;min-height:42px}
+  .aLeft{margin:0;min-height:38px;color:var(--c-text)}
+  .aLevelInfo{margin-left:auto;color:var(--c-mut);font-size:13px;font-weight:650;white-space:nowrap}
+  #aScroll{min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+  .aComposer{flex:0 0 auto;margin-bottom:2px}
+  .aComposer:focus-within{border-color:var(--c-acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-acc) 25%,transparent)}
+  .aGreet{padding-top:5vh}
+  .aGreet .aLogo{animation:none}
+  .aGreet .aLogo svg path:last-child{stroke-dasharray:120;stroke-dashoffset:120;
+    animation:aCurve .9s ease .15s forwards}
+  @keyframes aCurve{to{stroke-dashoffset:0}}
+  .aSug button{text-align:left;justify-content:flex-start}
+  .aMeta{line-height:1.55;overflow-wrap:anywhere}
+  .aConv.on{box-shadow:inset 3px 0 0 var(--c-acc)}
+  .aConv .cur{font-size:10.5px;font-weight:800;color:var(--c-acc);white-space:nowrap}
+  .aConv .del{border-left:1px solid var(--c-line);border-radius:0 10px 10px 0;margin-left:4px}
+  @media(max-width:480px){.aIcon{width:44px;height:44px;flex-basis:44px}
+    .aModelBtn .ms{display:none}.aLeft{font-size:12px;padding:7px 10px}}
+  @media(max-width:359px){.aSug{grid-template-columns:1fr}.aGreet h2{font-size:23px}}
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="shopView">
 <header>
-  <div class="logo">&#128241;</div>
-  <div>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+  <div class="brandTxt">
     <h1>Thu&#234; S&#7889; Gi&#225; R&#7867;</h1>
     <div class="sub"><span class="dot"></span><span id="hello">Shop t&#7921; &#273;&#7897;ng 24/7</span></div>
   </div>
-  <div class="wallet" onclick="openWallet()">&#128091; V&#237; ti&#7873;n<br><b id="walletBal">Xem s&#7889; d&#432;</b></div>
+  <button class="wallet" onclick="openWallet()" aria-label="M&#7903; v&#237; ti&#7873;n"><span class="ic" data-ic="wallet"></span><span>V&#237; ti&#7873;n<b id="walletBal">Xem s&#7889; d&#432;</b></span></button>
 </header>
 
 <div class="banner">
-  <span class="hot">&#128293; HOT</span>
-  <h2>Kh&#225;ch m&#7899;i gi&#7843;m 10%</h2>
-  <p>&#193;p d&#7909;ng m&#7885;i s&#7843;n ph&#7849;m, gi&#7843;m t&#7889;i &#273;a 15.000&#273;. Nh&#7845;n &#273;&#7875; sao ch&#233;p m&#227;:</p>
-  <span class="code" onclick="copyText('CHAO10')">&#127903;&#65039; CHAO10 &#128203;</span>
+  <svg class="bannerDecor" viewBox="0 0 190 150" fill="none" aria-hidden="true"><path d="M8 118 Q70 30 182 74" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/><path d="M0 132 Q76 48 190 92" stroke="#a7f3d0" stroke-opacity=".5" stroke-width="1.6"/><g transform="rotate(-10 128 62)"><rect x="88" y="34" width="82" height="54" rx="12" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/><path d="M142 34v54" stroke="#ffffff" stroke-opacity=".65" stroke-dasharray="4 5"/><circle cx="112" cy="61" r="10" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.6"/></g></svg>
+  <span class="hot">&#431;U &#272;&#195;I KH&#193;CH M&#7898;I</span>
+  <h2>Gi&#7843;m 10%</h2>
+  <p>&#193;p d&#7909;ng m&#7885;i s&#7843;n ph&#7849;m, gi&#7843;m t&#7889;i &#273;a 15.000&#273;.</p>
+  <span class="ticketCode"><span>CHAO10</span><button onclick="copyBtn(this,'CHAO10')" aria-label="Sao ch&#233;p m&#227; CHAO10"></button></span>
 </div>
 
 <div class="grid4">
-  <div class="qa" onclick="openRent()"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
-  <div class="qa" onclick="openRentals()"><span class="ic">&#129534;</span>L&#7883;ch s&#7917; s&#7889;</div>
-  <div class="qa" onclick="openShopee()"><span class="ic">&#127903;&#65039;</span>M&#227; Shopee</div>
-  <div class="qa" onclick="openChat()"><span class="ic">&#129302;</span>Chat AI</div>
+  <button class="qa primary" onclick="openRent()"><span class="ic" data-ic="phone"></span>Thu&#234; s&#7889;</button>
+  <button class="qa" onclick="openRentals()"><span class="ic" data-ic="history"></span>L&#7883;ch s&#7917; s&#7889;</button>
+  <button class="qa" onclick="openShopee()"><span class="ic" data-ic="ticket"></span>M&#227; Shopee</button>
+  <button class="qa" onclick="openChat()"><span class="ic" data-ic="astral"></span>Chat AI</button>
 </div>
 
 <div class="profile" id="profile" style="display:none"></div>
 
 <div class="promise">
-  <div class="pr"><b>&#128737;&#65039; Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 8 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
-  <div class="pr"><b>&#9889; Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
-  <div class="pr"><b>&#127903;&#65039; M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, m&#7903; m&#7909;c M&#227; Shopee xem ngay trong app.</div>
-  <div class="pr"><b>&#127974; N&#7841;p ti&#7873;n t&#7921; &#273;&#7897;ng</b>Qu&#233;t QR SePay, ti&#7873;n v&#224;o v&#237; trong ~30 gi&#226;y, kh&#244;ng c&#7847;n ch&#7901; admin.</div>
+  <div class="pr"><span class="ic" data-ic="shield"></span><b>Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 8 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
+  <div class="pr"><span class="ic" data-ic="bolt"></span><b>Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
+  <div class="pr"><span class="ic" data-ic="ticket"></span><b>M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, m&#7903; m&#7909;c M&#227; Shopee xem ngay trong app.</div>
+  <div class="pr"><span class="ic" data-ic="bank"></span><b>N&#7841;p ti&#7873;n t&#7921; &#273;&#7897;ng</b>Qu&#233;t QR SePay, ti&#7873;n v&#224;o v&#237; trong ~30 gi&#226;y, kh&#244;ng c&#7847;n ch&#7901; admin.</div>
 </div>
 
-<input class="search" id="q" placeholder="&#128269; T&#236;m s&#7843;n ph&#7849;m..." oninput="render()">
+<div class="searchWrap" id="qWrap"><input class="search" id="q" placeholder="T&#236;m s&#7843;n ph&#7849;m..." oninput="render()"><button class="clearSearch" aria-label="X&#243;a t&#236;m ki&#7871;m" onclick="clearSearch('q',render)">&#10005;</button></div>
 <div class="chips" id="chips"></div>
 <div class="sec">S&#7843;n ph&#7849;m n&#7893;i b&#7853;t</div>
 <div class="cards" id="cards"></div>
@@ -355,10 +483,13 @@
       <span class="ms" id="aModelSub">ASTRAL AI &#183; Ph&#226;n t&#237;ch s&#226;u</span></span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <button class="aLeft" id="aLeft" style="display:none" onclick="openWalletSheet()"></button>
     <button class="aIcon" id="aAdminBtn" style="display:none" onclick="openAdminSheet()" aria-label="Admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></button>
     <button class="aIcon" onclick="openThemeSheet()" aria-label="Giao di&#7879;n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
     <button class="aIcon" onclick="newConv()" aria-label="Tr&#242; chuy&#7879;n m&#7899;i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="aTop2">
+    <button class="aLeft" id="aLeft" style="display:none" onclick="openWalletSheet()" aria-label="V&#237; Token"></button>
+    <span class="aLevelInfo" id="aLevelInfo">M&#7913;c x&#7917; l&#253;: V&#7915;a</span>
   </div>
   <div id="aScroll">
     <div class="aGreet" id="greet">
@@ -399,14 +530,14 @@
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
   <div class="box" id="sheetBox"></div>
 </div>
-<div class="toast" id="toast">&#9989; &#272;&#227; sao ch&#233;p</div>
+<div class="toast" id="toast" role="status">&#272;&#227; sao ch&#233;p</div>
 
-<nav id="mainNav">
-  <div class="on" id="navHome" onclick="goHome()"><span class="ic">&#127968;</span>Trang ch&#7911;</div>
-  <div id="navRent" onclick="openRent()"><span class="ic">&#128241;</span>Thu&#234; s&#7889;</div>
-  <div onclick="openChat()"><span class="ic">&#129302;</span>Chat AI</div>
-  <div id="navWallet" onclick="openWallet()"><span class="ic">&#128091;</span>V&#237;</div>
-  <div id="navProfile" onclick="openProfile()"><span class="ic">&#128100;</span>C&#225; nh&#226;n</div>
+<nav id="mainNav" aria-label="&#272;i&#7873;u h&#432;&#7899;ng ch&#237;nh">
+  <div class="on" id="navHome" onclick="goHome()"><span class="ic" data-ic="home"></span>Trang ch&#7911;</div>
+  <div id="navRent" onclick="openRent()"><span class="ic" data-ic="phone"></span>Thu&#234; s&#7889;</div>
+  <div id="navChat" onclick="openChat()"><span class="ic" data-ic="astral"></span>Chat AI</div>
+  <div id="navWallet" onclick="openWallet()"><span class="ic" data-ic="wallet"></span>V&#237;</div>
+  <div id="navProfile" onclick="openProfile()"><span class="ic" data-ic="user"></span>C&#225; nh&#226;n</div>
 </nav>
 
 <script>
@@ -419,16 +550,51 @@ let cat = "all", current = null, qty = 1, promo = false;
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand();
   const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (u && u.first_name) document.getElementById("hello").textContent = "Xin ch\u00e0o " + u.first_name + " \u{1f338}";
+  if (u && u.first_name) document.getElementById("hello").textContent = "Xin ch\u00e0o " + u.first_name;
 }
+
+const ICONS = {
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+ history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4.5 5.5A9 9 0 1 1 3.6 13"/><path d="M3.5 4v5h5M12 8v4.5l3 2"/></svg>',
+ ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>',
+ astral:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6.5 15h-3.6L12 10.5 9.1 18H5.5z"/><path d="M5 15.5Q12 20 19 15.5"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 7a2 2 0 0 1 2-2h13v3"/><path d="M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="15" r="1.1" fill="currentColor"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3.5 3.5a1 1 0 0 1-.7 1.5H7.2a1 1 0 0 1-.7-1.5L10 10z"/><path d="M12 15v6"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M13 2.5L5 13.5h5L9.5 21.5 18 10h-5.2z"/></svg>',
+ bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M3.5 9.5L12 4l8.5 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3.5 20.5h17"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ refund:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 10a8 8 0 1 1-1 6"/><path d="M3.5 4.5V10H9"/></svg>'};
+function paintIcons(root){ (root||document).querySelectorAll("[data-ic]").forEach(el=>{
+  el.innerHTML = ICONS[el.dataset.ic] || ""; }); }
+function copyBtn(btn, t){
+  const old = btn.innerHTML;
+  const done = () => { btn.innerHTML = ICONS.check + "<span>\u0110\u00e3 sao ch\u00e9p</span>";
+    setTimeout(() => { btn.innerHTML = old; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(done).catch(() => toast("Kh\u00f4ng sao ch\u00e9p \u0111\u01b0\u1ee3c, gi\u1eef \u0111\u1ec3 ch\u00e9p tay nh\u00e9"));
+  else toast("Kh\u00f4ng sao ch\u00e9p \u0111\u01b0\u1ee3c, gi\u1eef \u0111\u1ec3 ch\u00e9p tay nh\u00e9");
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+}
+function clearSearch(id, fn){ const el=document.getElementById(id);
+  el.value=""; el.focus(); if (fn) fn(); }
+function syncClear(id){ const el=document.getElementById(id);
+  if (el && el.parentElement) el.parentElement.classList.toggle("hasVal", !!el.value); }
+
 const fmt = n => (+n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "\u0111";
 const catIcon = id => (DATA.categories.find(c => c.id === id) || {}).icon || "\u{1f6cd}\ufe0f";
 function go(action){ const url = "https://t.me/" + BOT + "?start=" + action;
   if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url; }
 function toast(t){ const el = document.getElementById("toast"); el.textContent = t;
   el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1700); }
-function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t);
-  toast("\u2705 \u0110\u00e3 sao ch\u00e9p: " + t);
+function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t)
+    .catch(() => toast("Kh\u00f4ng sao ch\u00e9p \u0111\u01b0\u1ee3c, gi\u1eef \u0111\u1ec3 ch\u00e9p tay nh\u00e9"));
+  toast("\u0110\u00e3 sao ch\u00e9p: " + t);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }
 
 /* ---- \u0110\u1ed3ng b\u1ed9 d\u1eef li\u1ec7u ng\u01b0\u1eddi d\u00f9ng t\u1eeb bot qua #u=... ---- */
@@ -443,28 +609,30 @@ function userData(){
 }
 function renderProfile(){
   const u = userData(); if (!u) return;
-  document.getElementById("walletBal").textContent = fmt(u.balance || 0);
+  if (vndBal === null) vndBal = u.balance || 0;
+  document.getElementById("walletBal").textContent = fmt(vndBal);
   const rentals = (u.rentals || []).slice().reverse();
   const hist = (u.history || []).slice().reverse();
-  let h = `<h3>\u{1f464} T\u00e0i kho\u1ea3n c\u1ee7a b\u1ea1n</h3>
+  let h = `<h3>T\u00e0i kho\u1ea3n c\u1ee7a b\u1ea1n</h3>
     <div class="pgrid">
-      <div><div class="v">${fmt(u.balance || 0)}</div><div class="k">S\u1ed1 d\u01b0 v\u00ed</div></div>
+      <div><div class="v" id="profileBal">${fmt(vndBal)}</div><div class="k">S\u1ed1 d\u01b0 v\u00ed chung</div></div>
       <div><div class="v">${u.ai_left ?? "\u2014"}</div><div class="k">L\u01b0\u1ee3t chat AI</div></div>
       <div><div class="v">${rentals.length}</div><div class="k">L\u01b0\u1ee3t thu\u00ea s\u1ed1</div></div>
     </div>`;
   if (rentals.length) {
-    h += `<h3 style="margin-top:16px">\u{1f4f1} L\u1ecbch s\u1eed s\u1ed1 g\u1ea7n nh\u1ea5t</h3>` + rentals.slice(0, 5).map(r => `
+    h += `<h3 style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">L\u1ecbch s\u1eed s\u1ed1 g\u1ea7n nh\u1ea5t</h3>` + rentals.slice(0, 5).map(r => `
       <div class="rental">
         <span><b>${r.service}</b><br><span style="color:var(--muted)">${r.phone_local || r.phone} \u00b7 ${r.time}</span></span>
-        <span>${r.code ? `<span class="code2" onclick="copyText('${r.code}')">\u{1f511} ${r.code} \u{1f4cb}</span>`
-          : r.status === "waiting" ? "\u23f3 \u0110ang ch\u1edd m\u00e3"
-          : r.status === "expired" ? "\u{1f4b8} \u0110\u00e3 ho\u00e0n ti\u1ec1n" : "\u2014"}</span>
+        <span class="right">${r.code ? `<span class="code2 num">${r.code}</span> <button class="miniCopy" aria-label="Sao ch\u00e9p m\u00e3" onclick="copyBtn(this,'${r.code}')">Sao ch\u00e9p</button>`
+          : r.status === "waiting" ? '<span class="st">\u0110ang ch\u1edd m\u00e3</span>'
+          : r.status === "expired" ? '<span class="st">\u0110\u00e3 ho\u00e0n ti\u1ec1n</span>'
+          : '<span class="st">Ch\u01b0a r\u00f5 tr\u1ea1ng th\u00e1i</span>'}</span>
       </div>`).join("");
   }
   if (hist.length) {
-    h += `<h3 style="margin-top:16px">\u{1f4dc} Giao d\u1ecbch g\u1ea7n nh\u1ea5t</h3>` + hist.slice(0, 5).map(x => `
+    h += `<h3 style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">Giao d\u1ecbch g\u1ea7n nh\u1ea5t</h3>` + hist.slice(0, 5).map(x => `
       <div class="rental"><span>${x.note}<br><span style="color:var(--muted)">${x.time}</span></span>
-      <b style="color:${x.amount >= 0 ? "var(--accent)" : "#dc2626"}">${x.amount >= 0 ? "+" : "\u2212"}${fmt(Math.abs(x.amount))}</b></div>`).join("");
+      <b class="num" style="color:${x.amount >= 0 ? "var(--accent)" : "#dc2626"}">${x.amount >= 0 ? "+" : "\u2212"}${fmt(Math.abs(x.amount))}</b></div>`).join("");
   }
   const el = document.getElementById("profile");
   el.innerHTML = h; el.style.display = "block";
@@ -473,25 +641,28 @@ function renderProfile(){
 function chips(){
   const counts = {};
   DATA.products.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
-  let h = `<div class="chip ${cat==="all"?"on":""}" onclick="setCat('all')">\u2728 T\u1ea5t c\u1ea3 (${DATA.products.length})</div>`;
+  let h = `<div class="chip ${cat==="all"?"on":""}" onclick="setCat('all')">T\u1ea5t c\u1ea3 (${DATA.products.length})</div>`;
   DATA.categories.forEach(c => { if (counts[c.id])
     h += `<div class="chip ${cat===c.id?"on":""}" onclick="setCat('${c.id}')">${c.icon} ${c.name} (${counts[c.id]})</div>`; });
   document.getElementById("chips").innerHTML = h;
 }
 function setCat(id){ cat = id; render(); }
 function render(){
+  syncClear("q");
   chips();
   const q = document.getElementById("q").value.toLowerCase();
   const list = DATA.products.filter(p =>
     (cat === "all" || p.cat === cat) && p.name.toLowerCase().includes(q));
-  document.getElementById("cards").innerHTML = list.length ? list.map(p => `
+  const cardsEl = document.getElementById("cards");
+  cardsEl.classList.toggle("single", list.length === 1);
+  cardsEl.innerHTML = list.length ? list.map(p => `
     <div class="card" onclick="openSheet('${p.id}')">
-      <div class="ic">${catIcon(p.cat)}</div>
-      <h3>${p.name}</h3>
-      <div class="price">${fmt(p.price)}</div>
-      <div class="stock">${p.available > 0 ? "\u2705 C\u00f2n " + p.available : "\u26d4 H\u1ebft h\u00e0ng"} \u00b7 giao t\u1ef1 \u0111\u1ed9ng</div>
+      <div class="ic">${ICONS.box}</div>
+      <div class="grow"><h3>${p.name}</h3>
+      <div class="stock">${p.available > 0 ? "C\u00f2n " + p.available : "H\u1ebft h\u00e0ng"} \u00b7 giao t\u1ef1 \u0111\u1ed9ng</div></div>
+      <div class="buySide"><div class="price">${fmt(p.price)}</div></div>
     </div>`).join("")
-    : `<div class="empty">\u{1f622} Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.<br>Nh\u1ea5n \u{1f4f1} Thu\u00ea s\u1ed1 \u0111\u1ec3 thu\u00ea s\u1ed1 nh\u1eadn OTP ngay trong app nh\u00e9!</div>`;
+    : `<div class="empty">Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.<br><br><button class="copyBtn" onclick="clearSearch('q',render)">X\u00f3a t\u00ecm ki\u1ebfm</button></div>`;
 }
 function total(){ let t = current.price * qty;
   if (promo) t -= Math.min(15000, Math.round(t * 0.10)); return t; }
@@ -500,7 +671,7 @@ function openSheet(id){ current = DATA.products.find(p => p.id === id); qty = 1;
 function closeSheet(){ document.getElementById("sheet").classList.remove("open"); }
 function drawSheet(){ const p = current;
   document.getElementById("sheetBox").innerHTML = `
-    <div style="font-size:40px">${catIcon(p.cat)}</div>
+    <div class="ic" style="color:var(--accent)">${ICONS.box}</div>
     <h3>${p.name}</h3>
     <div style="color:var(--muted);font-size:13px">${p.desc || "Giao h\u00e0ng t\u1ef1 \u0111\u1ed9ng sau khi thanh to\u00e1n."}</div>
     <div class="row"><span>\u{1f4b0} \u0110\u01a1n gi\u00e1</span><b>${fmt(p.price)}</b></div>
@@ -574,7 +745,7 @@ function needLoginHtml(){
     'App c\u1ea7n x\u00e1c th\u1ef1c t\u00e0i kho\u1ea3n Telegram c\u1ee7a b\u1ea1n \u0111\u1ec3 tr\u1eeb/ho\u00e0n v\u00ed \u0111\u00fang ng\u01b0\u1eddi.</div>';
 }
 function setNav(id){
-  ["navHome", "navRent", "navWallet", "navProfile"].forEach(x => {
+  ["navHome", "navRent", "navChat", "navWallet", "navProfile"].forEach(x => {
     const el = document.getElementById(x);
     if (el) el.classList.toggle("on", x === id);
   });
@@ -600,8 +771,11 @@ function goHome(){
   window.scrollTo(0, 0);
 }
 function drawVndChip(){
-  if (vndBal !== null)
+  if (vndBal !== null) {
     document.getElementById("walletBal").textContent = fmt(vndBal);
+    const pb = document.getElementById("profileBal");
+    if (pb) pb.textContent = fmt(vndBal);
+  }
 }
 async function loadVnd(){
   if (!tgInitData()) return null;
@@ -612,11 +786,13 @@ async function loadVnd(){
 
 /* Thu\u00ea s\u1ed1 */
 async function openRent(){
-  if (!tgInitData()) { showPage("\u{1f4f1} Thu\u00ea s\u1ed1 nh\u1eadn OTP", needLoginHtml(), "navRent"); return; }
-  showPage("\u{1f4f1} Thu\u00ea s\u1ed1 nh\u1eadn OTP",
-    '<div id="svcFlash"></div>' +
-    '<input class="search" id="svcQ" placeholder="\u{1f50d} T\u00ecm d\u1ecbch v\u1ee5: Shopee, Facebook, TikTok..." ' +
-    'oninput="loadServices()"><div id="svcList"><div class="empty">\u23f3 \u0110ang t\u1ea3i b\u1ea3ng gi\u00e1...</div></div>',
+  if (!tgInitData()) { showPage("Thu\u00ea s\u1ed1 nh\u1eadn OTP", needLoginHtml(), "navRent"); return; }
+  showPage("Thu\u00ea s\u1ed1 nh\u1eadn OTP",
+    '<div class="searchWrap sticky" id="svcWrap"><input class="search" id="svcQ" ' +
+    'placeholder="T\u00ecm d\u1ecbch v\u1ee5: Shopee, Facebook, TikTok..." oninput="syncClear(\'svcQ\');loadServices()">' +
+    '<button class="clearSearch" aria-label="X\u00f3a t\u00ecm ki\u1ebfm" onclick="clearSearch(\'svcQ\',loadServices)">\u2715</button></div>' +
+    '<div id="svcFlash"></div><div id="svcList">' +
+    '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>',
     "navRent");
   loadVnd();
   loadServices();
@@ -653,20 +829,23 @@ async function loadServices(){
   if (seq !== svcSeq || !document.getElementById("svcList")) return;
   if (!r.ok) {
     document.getElementById("svcList").innerHTML =
-      '<div class="errBox">Ch\u01b0a t\u1ea3i \u0111\u01b0\u1ee3c b\u1ea3ng gi\u00e1: ' + esc(errText(r)) + '.</div>';
+      '<div class="errBox"><b>Ch\u01b0a t\u1ea3i \u0111\u01b0\u1ee3c b\u1ea3ng gi\u00e1</b><br>' + esc(errText(r)) +
+      '.<br><br><button class="copyBtn" onclick="loadServices()">Th\u1eed l\u1ea1i</button></div>';
     return;
   }
   svcList = r.data.services || [];
   drawFlashBanner(r.data.flash_sale || null);
   if (r.data.balance !== undefined) { vndBal = r.data.balance; drawVndChip(); }
   document.getElementById("svcList").innerHTML =
-    '<div style="color:var(--muted);font-size:13px;margin-bottom:10px">\u{1f45b} S\u1ed1 d\u01b0 v\u00ed: <b style="color:var(--text)">' +
-    fmt(vndBal || 0) + '</b> \u00b7 Kh\u00f4ng c\u00f3 m\u00e3 sau 8 ph\u00fat ho\u00e0n 100%</div>' +
+    '<div class="balLine"><span>S\u1ed1 d\u01b0 v\u00ed chung: <b class="num">' + fmt(vndBal || 0) +
+    '</b></span><span class="refund">Kh\u00f4ng c\u00f3 m\u00e3 sau 8 ph\u00fat: ho\u00e0n <b>100%</b></span></div>' +
     (svcList.length ? svcList.map(s =>
       '<div class="svc' + (s.id === 4 ? " pin" : "") + '" onclick="confirmRent(' + s.id + ')">' +
-      '<span class="nm">' + (s.id === 4 ? "\u{1f4cc} " : "") + esc(s.name) + '</span>' +
+      (s.id === 4 ? '<span class="pinIc" title="D\u1ecbch v\u1ee5 ghim">' + ICONS.pin + '</span>' : "") +
+      '<span class="nm">' + esc(s.name) + '</span>' +
       '<span class="pr">' + fmt(s.price) + '</span></div>').join("")
-      : '<div class="empty">Kh\u00f4ng th\u1ea5y d\u1ecbch v\u1ee5 ph\u00f9 h\u1ee3p.</div>');
+      : '<div class="empty">Kh\u00f4ng th\u1ea5y d\u1ecbch v\u1ee5 ph\u00f9 h\u1ee3p.<br><br>' +
+        '<button class="copyBtn" onclick="clearSearch(\'svcQ\',loadServices)">X\u00f3a b\u1ed9 l\u1ecdc</button></div>');
 }
 function confirmRent(id){
   const s = svcList.find(x => x.id === id);
@@ -753,8 +932,8 @@ function waitRental(r){
   poll();
 }
 async function openRentals(){
-  if (!tgInitData()) { showPage("\u{1f9fe} L\u1ecbch s\u1eed s\u1ed1", needLoginHtml(), "navRent"); return; }
-  showPage("\u{1f9fe} L\u1ecbch s\u1eed s\u1ed1", '<div class="empty">\u23f3 \u0110ang t\u1ea3i...</div>', "navRent");
+  if (!tgInitData()) { showPage("L\u1ecbch s\u1eed s\u1ed1", needLoginHtml(), "navRent"); return; }
+  showPage("L\u1ecbch s\u1eed s\u1ed1", '<div class="skel"></div><div class="skel"></div><div class="skel"></div>', "navRent");
   const r = await appPost("/rentals");
   if (!document.getElementById("pageBody")) return;
   if (!r.ok) {
@@ -769,11 +948,11 @@ async function openRentals(){
     esc(x.phone_local || x.phone) + ' \u00b7 ' +
     new Date(x.created_at * 1000).toLocaleString("vi-VN") + ' \u00b7 ' + fmt(x.paid) + '</div>' +
     (x.status === "done"
-      ? '<div class="cd"><code>\u{1f511} ' + esc(x.code || "") + '</code>' +
-        '<button class="copyBtn" onclick="copyText(\'' + esc(x.code || "") + '\')">Sao ch\u00e9p m\u00e3</button></div>'
+      ? '<div class="cd"><code>' + esc(x.code || "") + '</code>' +
+        '<button class="copyBtn" onclick="copyBtn(this,\'' + esc(x.code || "") + '\')">Sao ch\u00e9p m\u00e3</button></div>'
       : x.status === "waiting"
-        ? '<button class="buy" onclick="waitRentalById(' + x.id + ')">\u23f3 \u0110ang ch\u1edd m\u00e3 \u00b7 xem \u0111\u1ebfm ng\u01b0\u1ee3c</button>'
-        : '<div style="color:var(--muted)">\u231b Kh\u00f4ng c\u00f3 m\u00e3 \u00b7 \u0111\u00e3 ho\u00e0n ' + fmt(x.paid) + '</div>') +
+        ? '<button class="buy" onclick="waitRentalById(' + x.id + ')">\u0110ang ch\u1edd m\u00e3 \u00b7 xem \u0111\u1ebfm ng\u01b0\u1ee3c</button>'
+        : '<div style="color:var(--muted);font-weight:700">Kh\u00f4ng c\u00f3 m\u00e3 \u00b7 \u0111\u00e3 ho\u00e0n ' + fmt(x.paid) + '</div>') +
     '</div>').join("")
     : '<div class="empty">Ch\u01b0a thu\u00ea s\u1ed1 n\u00e0o.<br><br><button class="copyBtn" onclick="openRent()">\u{1f4f1} Thu\u00ea s\u1ed1 ngay</button></div>';
 }
@@ -786,12 +965,12 @@ async function waitRentalById(id){
 /* M\u00e3 Shopee */
 async function openShopee(tab){
   if (tab) shopeeTab = tab;
-  if (!tgInitData()) { showPage("\u{1f39f}\ufe0f M\u00e3 Shopee", needLoginHtml()); return; }
+  if (!tgInitData()) { showPage("M\u00e3 Shopee", needLoginHtml()); return; }
   showPage("\u{1f39f}\ufe0f M\u00e3 Shopee",
     '<div class="tabs">' +
-    '<button class="tab' + (shopeeTab === "new" ? " on" : "") + '" onclick="openShopee(\'new\')">\u{1f195} Ng\u01b0\u1eddi m\u1edbi</button>' +
-    '<button class="tab' + (shopeeTab === "old" ? " on" : "") + '" onclick="openShopee(\'old\')">\u{1f464} Ng\u01b0\u1eddi c\u0169</button></div>' +
-    '<div id="shopeeList"><div class="empty">\u23f3 \u0110ang t\u1ea3i m\u00e3...</div></div>');
+    '<button class="tab' + (shopeeTab === "new" ? " on" : "") + '" onclick="openShopee(\'new\')">Ng\u01b0\u1eddi m\u1edbi</button>' +
+    '<button class="tab' + (shopeeTab === "old" ? " on" : "") + '" onclick="openShopee(\'old\')">Ng\u01b0\u1eddi c\u0169</button></div>' +
+    '<div id="shopeeList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>');
   const r = await appPost("/shopee");
   const el = document.getElementById("shopeeList");
   if (!el) return;
@@ -809,11 +988,11 @@ async function openShopee(tab){
       }
       const on = Math.round(pct / 100 * 8);
       const cls = pct >= 60 ? "on" : pct >= 35 ? "mid" : "low";
-      return '<div class="codeCard"><div class="camp">\u{1f39f}\ufe0f ' + esc(c.campaign || "SHOPEE") + '</div>' +
-        '<div class="amt">\u{1f4b0} Gi\u1ea3m ' + esc(c.amount || "") + ' t\u1eeb ' + esc(c.min_spend || "0\u0111") + '</div>' +
-        '<div style="color:var(--muted);font-size:13px">\u{1f4cc} ' + esc(c.menu || "") + '</div>' +
+      return '<div class="codeCard"><div class="camp">' + esc(c.campaign || "SHOPEE") + '</div>' +
+        '<div class="amt">Gi\u1ea3m ' + esc(c.amount || "") + ' t\u1eeb ' + esc(c.min_spend || "0\u0111") + '</div>' +
+        '<div style="color:var(--muted);font-size:13px">' + esc(c.menu || "") + '</div>' +
         '<div class="cd"><code>' + esc(c.code) + '</code>' +
-        '<button class="copyBtn" onclick="copyText(\'' + esc(c.code) + '\')">Sao ch\u00e9p</button></div>' +
+        '<button class="copyBtn" onclick="copyBtn(this,\'' + esc(c.code) + '\')">Sao ch\u00e9p</button></div>' +
         '<div class="fresh">' + Array.from({length: 8}, (_, i) =>
           '<i class="' + (i < on ? cls : "") + '"></i>').join("") + '</div>' +
         '<div style="color:var(--muted);font-size:12px;margin-top:5px">\u0110\u1ed9 m\u1edbi c\u1ee7a m\u00e3 ' + pct + '%</div></div>';
@@ -823,8 +1002,8 @@ async function openShopee(tab){
 
 /* V\u00ed VND + n\u1ea1p ti\u1ec1n */
 async function openWallet(focusTopup){
-  if (!tgInitData()) { showPage("\u{1f45b} V\u00ed ti\u1ec1n", needLoginHtml(), "navWallet"); return; }
-  showPage("\u{1f45b} V\u00ed ti\u1ec1n", '<div class="empty">\u23f3 \u0110ang t\u1ea3i s\u1ed1 d\u01b0...</div>', "navWallet");
+  if (!tgInitData()) { showPage("V\u00ed ti\u1ec1n", needLoginHtml(), "navWallet"); return; }
+  showPage("V\u00ed ti\u1ec1n", '<div class="skel" style="height:120px"></div><div class="skel"></div>', "navWallet");
   const w = await loadVnd();
   if (!document.getElementById("pageBody")) return;
   if (!w) {
@@ -839,16 +1018,17 @@ async function openWallet(focusTopup){
     '<b style="color:' + (x.amount >= 0 ? "var(--accent)" : "#dc2626") + '">' +
     (x.amount >= 0 ? "+" : "\u2212") + fmt(Math.abs(x.amount)) + '</b></div>').join("");
   document.getElementById("pageBody").innerHTML =
-    '<div class="balCard"><div>\u{1f45b} S\u1ed1 d\u01b0 v\u00ed VND</div><div class="v">' + fmt(w.balance) + '</div>' +
+    '<div class="balCard"><svg class="balDecor" viewBox="0 0 180 140" fill="none" aria-hidden="true"><path d="M6 118 Q84 18 176 66" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.6"/></svg><div>S\u1ed1 d\u01b0 v\u00ed chung VND</div><div class="v">' + fmt(w.balance) + '</div>' +
     '<div style="opacity:.85;font-size:13px">D\u00f9ng thu\u00ea s\u1ed1 v\u00e0 mua s\u1ea3n ph\u1ea9m ngay trong app</div></div>' +
-    '<div class="sec" id="topupSec">\u{1f3e6} N\u1ea1p ti\u1ec1n t\u1ef1 \u0111\u1ed9ng</div>' +
+    '<div class="sec" id="topupSec">N\u1ea1p ti\u1ec1n t\u1ef1 \u0111\u1ed9ng</div>' +
     '<div class="amts">' + [10000, 20000, 50000, 100000, 200000, 500000].map(a =>
       '<button class="amtBtn' + (a === topupAmt ? " on" : "") + '" onclick="setTopupAmt(' + a + ')">' +
       fmt(a) + '</button>').join("") + '</div>' +
-    '<input class="search" id="topupCustom" type="number" min="10000" step="1000" ' +
-    'placeholder="Ho\u1eb7c nh\u1eadp s\u1ed1 ti\u1ec1n kh\u00e1c (t\u1eeb 10.000\u0111)" oninput="customTopupAmt()">' +
+    '<div class="searchWrap"><input class="search" id="topupCustom" type="number" min="10000" step="1000" inputmode="numeric" ' +
+    'placeholder="Ho\u1eb7c nh\u1eadp s\u1ed1 ti\u1ec1n kh\u00e1c" oninput="customTopupAmt()"></div>' +
+    '<div class="fieldMsg" id="topupMsg">T\u1ed1i thi\u1ec3u 10.000\u0111 m\u1ed7i l\u1ea7n n\u1ea1p.</div>' +
     '<div id="qrArea"></div>' +
-    '<div class="sec">\u{1f4dc} Giao d\u1ecbch g\u1ea7n nh\u1ea5t</div>' +
+    '<div class="sec">Giao d\u1ecbch g\u1ea7n nh\u1ea5t</div>' +
     (txs ? '<div class="profile">' + txs + '</div>'
          : '<div class="empty">Ch\u01b0a c\u00f3 giao d\u1ecbch n\u00e0o.</div>');
   drawQr();
@@ -860,8 +1040,16 @@ async function openWallet(focusTopup){
 }
 function setTopupAmt(a){ topupAmt = a; openWallet(true); }
 function customTopupAmt(){
-  const v = Math.trunc(Number(document.getElementById("topupCustom").value) || 0);
-  if (v >= 10000) { topupAmt = v; drawQr(); }
+  const el = document.getElementById("topupCustom");
+  const msg = document.getElementById("topupMsg");
+  const v = Math.trunc(Number(el.value) || 0);
+  if (!el.value) { msg.className = "fieldMsg";
+    msg.textContent = "T\u1ed1i thi\u1ec3u 10.000\u0111 m\u1ed7i l\u1ea7n n\u1ea1p."; return; }
+  if (v < 10000) { msg.className = "fieldMsg err";
+    msg.textContent = "S\u1ed1 ti\u1ec1n ch\u01b0a h\u1ee3p l\u1ec7: t\u1ed1i thi\u1ec3u 10.000\u0111."; return; }
+  msg.className = "fieldMsg ok";
+  msg.textContent = "H\u1ee3p l\u1ec7: n\u1ea1p " + fmt(v) + ". QR b\u00ean d\u01b0\u1edbi \u0111\u00e3 c\u1eadp nh\u1eadt theo s\u1ed1 n\u00e0y.";
+  topupAmt = v; drawQr();
 }
 function drawQr(){
   const el = document.getElementById("qrArea");
@@ -870,17 +1058,25 @@ function drawQr(){
   const qr = "https://qr.sepay.vn/img?bank=" + encodeURIComponent(BANK_SHORT) +
     "&acc=" + encodeURIComponent(BANK_ACCOUNT) + "&template=compact&amount=" +
     topupAmt + "&des=" + encodeURIComponent(des);
-  el.innerHTML = '<div class="qrBox"><img src="' + qr + '" alt="QR n\u1ea1p ti\u1ec1n">' +
-    '<div style="margin-top:10px;line-height:1.7">\u{1f3e6} <b>' + esc(BANK_SHORT) + '</b> \u00b7 ' +
-    esc(BANK_ACCOUNT) + (BANK_NAME ? '<br>\u{1f464} ' + esc(BANK_NAME) : "") +
-    '<br>\u{1f4b0} <b>' + fmt(topupAmt) + '</b> \u00b7 N\u1ed9i dung: <b>' + esc(des) + '</b></div>' +
-    '<button class="copyBtn" style="margin-top:8px" onclick="copyText(\'' + esc(des) +
-    '\')">\u{1f4cb} Sao ch\u00e9p n\u1ed9i dung</button>' +
-    '<p style="color:var(--muted);font-size:13px">Gi\u1eef nguy\u00ean n\u1ed9i dung chuy\u1ec3n kho\u1ea3n \u0111\u1ec3 ti\u1ec1n t\u1ef1 v\u00e0o v\u00ed trong ~30 gi\u00e2y.</p>' +
-    '<button class="buy" onclick="checkTopup(true)">\u2705 T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra</button></div>';
+  const row = (k, v, cp) => '<div class="qrRow"><span class="k">' + k +
+    '</span><span class="val num">' + esc(v) + '</span>' +
+    (cp ? '<button class="miniCopy" aria-label="Sao ch\u00e9p ' + k +
+      '" onclick="copyBtn(this,\'' + esc(cp) + '\')">Sao ch\u00e9p</button>' : "") + '</div>';
+  el.innerHTML = '<div class="qrBox"><img src="' + qr + '" alt="M\u00e3 VietQR n\u1ea1p ti\u1ec1n">' +
+    '<div class="qrRows">' + row("Ng\u00e2n h\u00e0ng", BANK_SHORT) +
+    row("S\u1ed1 t\u00e0i kho\u1ea3n", BANK_ACCOUNT, BANK_ACCOUNT) +
+    (BANK_NAME ? row("Ng\u01b0\u1eddi nh\u1eadn", BANK_NAME) : "") +
+    row("S\u1ed1 ti\u1ec1n", fmt(topupAmt), String(topupAmt)) +
+    row("N\u1ed9i dung", des, des) + '</div>' +
+    '<p style="color:var(--muted);font-size:13px;text-align:left">Gi\u1eef nguy\u00ean n\u1ed9i dung chuy\u1ec3n kho\u1ea3n \u0111\u1ec3 ti\u1ec1n t\u1ef1 v\u00e0o v\u00ed trong ~30 gi\u00e2y.</p>' +
+    '<button class="buy" id="checkTopupBtn" onclick="checkTopup(true)">T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra</button></div>';
 }
 async function checkTopup(manual){
+  const btn = document.getElementById("checkTopupBtn");
+  if (manual && btn) { btn.disabled = true; btn.textContent = "\u0110ang ki\u1ec3m tra..."; }
   const r = await appPost("/topup/check");
+  if (manual && btn && document.body.contains(btn)) {
+    btn.disabled = false; btn.textContent = "T\u00f4i \u0111\u00e3 chuy\u1ec3n, ki\u1ec3m tra"; }
   if (!r.ok) {
     if (manual) toast("Ch\u01b0a ki\u1ec3m tra \u0111\u01b0\u1ee3c: " + errText(r));
     return;
@@ -897,22 +1093,26 @@ function openProfile(){
   const u = userData();
   const name = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user &&
     tg.initDataUnsafe.user.first_name) || "b\u1ea1n";
-  showPage("\u{1f464} C\u00e1 nh\u00e2n",
-    '<div class="profile"><h3>\u{1f44b} Xin ch\u00e0o ' + esc(name) + '</h3>' +
+  showPage("C\u00e1 nh\u00e2n",
+    '<div class="profile"><h3>Xin ch\u00e0o ' + esc(name) + '</h3>' +
     '<div class="pgrid"><div><div class="v">' + fmt(vndBal !== null ? vndBal : (u && u.balance) || 0) +
-    '</div><div class="k">V\u00ed VND</div></div>' +
-    '<div><div class="v">' + esc(myUid() || "\u2014") + '</div><div class="k">ID Telegram</div></div>' +
-    '<div><div class="v">' + ((u && u.ai_left) ?? "\u2014") + '</div><div class="k">L\u01b0\u1ee3t chat AI</div></div></div></div>' +
-    '<div class="menuRow" onclick="openRent()"><span class="ic">\u{1f4f1}</span>Thu\u00ea s\u1ed1 nh\u1eadn OTP<span class="arr">\u203a</span></div>' +
-    '<div class="menuRow" onclick="openRentals()"><span class="ic">\u{1f9fe}</span>L\u1ecbch s\u1eed s\u1ed1 \u0111\u00e3 thu\u00ea<span class="arr">\u203a</span></div>' +
-    '<div class="menuRow" onclick="openShopee()"><span class="ic">\u{1f39f}\ufe0f</span>M\u00e3 Shopee<span class="arr">\u203a</span></div>' +
-    '<div class="menuRow" onclick="openWallet(true)"><span class="ic">\u{1f3e6}</span>N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed<span class="arr">\u203a</span></div>' +
-    '<div class="menuRow" onclick="openChat()"><span class="ic">\u{1f916}</span>Chat AI ASTRAL<span class="arr">\u203a</span></div>' +
-    '<div class="sec">\u{1f4ac} H\u1ed7 tr\u1ee3</div>' +
-    '<div class="profile" style="line-height:1.65">Thu\u00ea s\u1ed1 kh\u00f4ng c\u00f3 m\u00e3 sau 8 ph\u00fat \u0111\u01b0\u1ee3c ho\u00e0n 100% v\u00e0o v\u00ed. ' +
-    'N\u1ea1p ti\u1ec1n gi\u1eef nguy\u00ean n\u1ed9i dung <b>NAP' + esc(myUid()) + '</b> \u0111\u1ec3 t\u1ef1 c\u1ed9ng. ' +
-    '\u0110\u01a1n s\u1ea3n ph\u1ea9m giao th\u1ee7 c\u00f4ng, gi\u1eef m\u00e3 \u0111\u01a1n \u0111\u1ec3 \u0111\u1ed1i chi\u1ebfu. C\u1ea7n admin x\u1eed l\u00fd g\u1ea5p th\u00ec m\u1edf bot v\u00e0 nh\u1eafn k\u00e8m ID Telegram + m\u00e3 \u0111\u01a1n/l\u01b0\u1ee3t thu\u00ea c\u1ee7a b\u1ea1n.</div>' +
-    '<button class="buy buy2" onclick="go(\'support\')">\u{1f4ac} M\u1edf bot \u0111\u1ec3 nh\u1eafn admin</button>',
+    '</div><div class="k">V\u00ed chung VND</div></div>' +
+    '<div><div class="v">' + ((u && u.ai_left) ?? "\u2014") + '</div><div class="k">L\u01b0\u1ee3t chat AI</div></div>' +
+    '<div><div class="v">' + ((u && u.rentals && u.rentals.length) || 0) + '</div><div class="k">L\u01b0\u1ee3t thu\u00ea s\u1ed1</div></div></div>' +
+    '<div class="idLine">ID Telegram: <b class="num">' + esc(myUid() || "\u2014") + '</b></div></div>' +
+    '<div class="sec">D\u1ecbch v\u1ee5</div>' +
+    '<div class="menuRow" onclick="openRent()"><span class="ic">' + ICONS.phone + '</span>Thu\u00ea s\u1ed1 nh\u1eadn OTP<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openRentals()"><span class="ic">' + ICONS.history + '</span>L\u1ecbch s\u1eed s\u1ed1 \u0111\u00e3 thu\u00ea<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openShopee()"><span class="ic">' + ICONS.ticket + '</span>M\u00e3 Shopee<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openChat()"><span class="ic">' + ICONS.astral + '</span>Chat AI ASTRAL<span class="arr">\u203a</span></div>' +
+    '<div class="sec">T\u00e0i kho\u1ea3n</div>' +
+    '<div class="menuRow" onclick="openWallet()"><span class="ic">' + ICONS.wallet + '</span>V\u00ed ti\u1ec1n v\u00e0 giao d\u1ecbch<span class="arr">\u203a</span></div>' +
+    '<div class="menuRow" onclick="openWallet(true)"><span class="ic">' + ICONS.bank + '</span>N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed<span class="arr">\u203a</span></div>' +
+    '<div class="sec">H\u1ed7 tr\u1ee3</div>' +
+    '<div class="profile" style="line-height:1.65"><b>Ho\u00e0n ti\u1ec1n thu\u00ea s\u1ed1</b><br>Kh\u00f4ng c\u00f3 m\u00e3 sau 8 ph\u00fat \u0111\u01b0\u1ee3c ho\u00e0n 100% v\u00e0o v\u00ed chung.' +
+    '<br><br><b>N\u1ea1p ti\u1ec1n t\u1ef1 \u0111\u1ed9ng</b><br>Gi\u1eef nguy\u00ean n\u1ed9i dung <b>NAP' + esc(myUid()) + '</b> \u0111\u1ec3 ti\u1ec1n t\u1ef1 c\u1ed9ng.' +
+    '<br><br><b>\u0110\u01a1n s\u1ea3n ph\u1ea9m</b><br>Giao th\u1ee7 c\u00f4ng, gi\u1eef m\u00e3 \u0111\u01a1n \u0111\u1ec3 \u0111\u1ed1i chi\u1ebfu khi c\u1ea7n.</div>' +
+    '<button class="buy buy2" onclick="go(\'support\')">M\u1edf bot \u0111\u1ec3 nh\u1eafn admin</button>',
     "navProfile");
   loadVnd();
 }
@@ -946,6 +1146,15 @@ const A_SUG = [
   ["Nghi\u00ean c\u1ee9u chuy\u00ean s\u00e2u", "Ph\u00e2n t\u00edch s\u00e2u \u01b0u v\u00e0 nh\u01b0\u1ee3c \u0111i\u1ec3m c\u1ee7a vi\u1ec7c b\u00e1n h\u00e0ng qua Telegram so v\u1edbi Shopee."],
   ["\u00dd t\u01b0\u1edfng kinh doanh", "G\u1ee3i \u00fd 5 \u00fd t\u01b0\u1edfng kinh doanh online v\u1ed1n th\u1ea5p, ph\u00f9 h\u1ee3p ng\u01b0\u1eddi m\u1edbi."],
 ];
+const A_SUG_ICONS = [
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M5 6h14M5 11h9M5 16h12"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1.1 2.1H9.6c-.1-.9-.4-1.6-1.1-2.1A6 6 0 0 1 12 3z"/></svg>'];
 const A_SUG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>';
 let aiModel = AI_MODELS[0], aiLevel = 1, chatHistory = [], sending = false, pendingImage = null;
 let convs = [], curConvId = null;
@@ -1019,6 +1228,8 @@ function pickModel(id){ aiModel = AI_MODELS.find(m => m.id === id); drawModelHea
   if (chatHistory.length) addSys("\u0110\u00e3 chuy\u1ec3n sang " + aiModel.name + " \u00b7 l\u1ecbch s\u1eed \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean"); }
 function setLevel(v){ aiLevel = +v;
   document.getElementById("levelBtn").textContent = LEVELS[aiLevel].short + " \u2304";
+  const li = document.getElementById("aLevelInfo");
+  if (li) li.textContent = "M\u1ee9c x\u1eed l\u00fd: " + LEVELS[aiLevel].name;
   drawModelHead();
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
 function openASheet(html){ document.getElementById("aSheetBody").innerHTML = html;
@@ -1072,7 +1283,8 @@ function drawConvList(){
   el.innerHTML = convs.map(c =>
     '<div class="aConv ' + (c.id===curConvId?"on":"") + '" onclick="openConv(\'' + c.id + '\')">'
     + '<span class="t">' + esc(c.title) + '</span>'
-    + '<button class="del" onclick="event.stopPropagation();delConv(\'' + c.id + '\')" aria-label="Xo\u00e1">\u2715</button></div>').join("");
+    + (c.id===curConvId ? '<span class="cur">\u0110ang m\u1edf</span>' : "")
+    + '<button class="del" onclick="event.stopPropagation();delConv(\'' + c.id + '\')" aria-label="X\u00f3a cu\u1ed9c tr\u00f2 chuy\u1ec7n">\u2715</button></div>').join("");
 }
 function newConv(){ curConvId = null; chatHistory = []; renderMsgs(); closeDrawer();
   document.getElementById("chatInput").focus(); }
@@ -1097,9 +1309,9 @@ function msgHtml(m, i, total){
   return '<div class="aMsg ai"><div class="aHead"><span class="aMini">' + A_LOGO + '</span>'
     + '<b>' + esc(m.model || "ASTRAL AI") + '</b><span>\u00b7 ' + esc(m.level || "") + '</span></div>'
     + '<div class="aBody">' + md(m.text) + '</div>'
-    + '<div class="aMeta">' + esc(m.time || "") + ' \u00b7 tr\u1ea3 l\u1eddi trong ' + (m.secs ?? "\u2014")
-    + ' gi\u00e2y \u00b7 ' + (m.used ? "-" + m.used + " Token"
-      : "~" + (m.tokens ?? "\u2014") + " token (\u01b0\u1edbc t\u00ednh)") + '</div>'
+    + '<div class="aMeta">' + esc(m.time || "") + ' \u00b7 th\u1eddi gian tr\u1ea3 l\u1eddi ' + (m.secs ?? "\u2014")
+    + ' gi\u00e2y \u00b7 ' + (m.used ? "\u0111\u00e3 d\u00f9ng " + m.used + " Token"
+      : "\u01b0\u1edbc t\u00ednh ~" + (m.tokens ?? "\u2014") + " Token \u0111\u00e3 d\u00f9ng") + '</div>'
     + '<div class="aActs"><button onclick="copyMsg(this,' + i + ')">Sao ch\u00e9p</button>'
     + (last ? '<button onclick="regen()">T\u1ea1o l\u1ea1i</button>' : "") + '</div></div>';
 }
@@ -1109,7 +1321,7 @@ function copyMsg(btn, i){ const c = curConv(); if (!c || !c.msgs[i]) return;
 function addSys(t){ const d = document.createElement("div"); d.className = "aSys";
   d.textContent = t; document.getElementById("msgs").appendChild(d); }
 function openChat(){
-  clearAppTimers();
+  clearAppTimers(); setNav("navChat");
   document.getElementById("shopView").style.display = "none";
   document.getElementById("pageView").style.display = "none";
   document.getElementById("mainNav").style.display = "none";
@@ -1117,6 +1329,7 @@ function openChat(){
   drawModelHead(); renderMsgs();
 }
 function closeChat(){
+  setNav("navHome");
   document.getElementById("chatView").style.display = "none";
   document.getElementById("pageView").style.display = "none";
   document.getElementById("shopView").style.display = "block";
@@ -1156,7 +1369,7 @@ function initAstral(){
     document.getElementById("aAdminBtn").style.display = "grid";
   if (tgInitData()) {
     const el = document.getElementById("aLeft");
-    el.innerHTML = "\u25c8 <b>Token</b>"; el.style.display = "block";
+    el.innerHTML = "Token c\u00f2n l\u1ea1i \u25c8 <b>...</b>"; el.style.display = "block";
     loadWallet();
   } else if (u && u.ai_left !== undefined && u.ai_left !== null) {
     const el = document.getElementById("aLeft");
@@ -1166,7 +1379,7 @@ function initAstral(){
     el.style.display = "block";
   }
   document.getElementById("aSug").innerHTML = A_SUG.map((s, i) =>
-    '<button onclick="suggest(' + i + ')">' + A_SUG_ICON + "<span>" + s[0] + "</span></button>").join("");
+    '<button onclick="suggest(' + i + ')">' + (A_SUG_ICONS[i] || A_SUG_ICON) + "<span>" + s[0] + "</span></button>").join("");
   const inp = document.getElementById("chatInput");
   inp.addEventListener("input", () => { autoGrow(); syncSend(); });
   inp.addEventListener("keydown", e => {
@@ -1185,7 +1398,7 @@ const fmtNum = n => (+n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 function drawTokenChip(){
   const el = document.getElementById("aLeft");
   if (walletState) {
-    el.innerHTML = "\u25c8 <b>" + fmtNum(walletState.balance) + "</b> Token";
+    el.innerHTML = "Token c\u00f2n l\u1ea1i \u25c8 <b>" + fmtNum(walletState.balance) + "</b>";
     el.style.display = "block";
   }
 }
@@ -1298,7 +1511,7 @@ async function askBackend(system, q, image, onWait){
         if (onWait) onWait("\u23f3 AI mi\u1ec5n ph\u00ed \u0111ang gi\u1edbi h\u1ea1n l\u01b0\u1ee3t, t\u1ef1 g\u1eedi l\u1ea1i sau " + wait + " gi\u00e2y...");
         await sleep(1000); wait--;
       }
-      if (onWait) onWait("\u0110ang suy ngh\u0129...");
+      if (onWait) onWait("\u0110ang tr\u1ea3 l\u1eddi...");
     }
   }
   throw lastErr || new Error("ai");
@@ -1522,6 +1735,17 @@ async function adminGiftCreate(){
   toast(r && r.data && r.data.error === "gift_exists"
     ? "M\u00e3 \u0111\u00e3 t\u1ed3n t\u1ea1i" : "Kh\u00f4ng t\u1ea1o \u0111\u01b0\u1ee3c m\u00e3, ki\u1ec3m tra ADMIN_SECRET");
 }
+if (window.visualViewport) {
+  const fitChat = () => {
+    const cv = document.getElementById("chatView");
+    if (cv.style.display !== "none" && cv.style.display !== "")
+      cv.style.height = window.visualViewport.height + "px";
+  };
+  window.visualViewport.addEventListener("resize", fitChat);
+}
+paintIcons();
+document.querySelectorAll(".ticketCode button").forEach(b => {
+  b.innerHTML = ICONS.copy + "<span>Sao ch\u00e9p</span>"; });
 initAstral();
 renderProfile();
 render();
