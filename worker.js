@@ -584,9 +584,55 @@ async function handleAdmin(request, env, body, path) {
       return json({ error: "bad_adjust" }, 400);
     const cur = await vndBalance(env.DB, uid);
     const applied = amount > 0 ? amount : -Math.min(-amount, cur);
+    const kind = /^[a-z_]{1,32}$/.test(String(body.kind || ""))
+      ? String(body.kind) : "admin";
     const balance = applied === 0 ? cur
-      : await changeVnd(env.DB, uid, applied, "admin", body.reason || "");
+      : await changeVnd(env.DB, uid, applied, kind, body.reason || "");
     return json({ ok: true, uid, requested: amount, applied, balance });
+  }
+  if (path === "/admin/vnd/balance") {
+    // Bot đọc ví chung: số dư + giao dịch gần nhất của 1 người dùng.
+    const uid = String(body.uid || "").trim();
+    if (!uid) return json({ error: "bad_uid" }, 400);
+    const balance = await vndBalance(env.DB, uid);
+    const txs = await env.DB.prepare(
+      "SELECT amount, kind, reason, balance_after, created_at " +
+      "FROM vnd_transactions WHERE uid = ? ORDER BY id DESC LIMIT 20")
+      .bind(uid).all();
+    return json({ uid, balance, transactions: txs.results || [] });
+  }
+  if (path === "/admin/vnd/set") {
+    // Đặt số dư tuyệt đối (di chuyển ví bot cũ lên ví chung lần đầu);
+    // ghi giao dịch đúng phần chênh lệch.
+    const uid = String(body.uid || "").trim();
+    const target = Math.trunc(Number(body.balance));
+    if (!uid || !Number.isFinite(target) || target < 0 ||
+        target > 100000000000)
+      return json({ error: "bad_balance" }, 400);
+    const cur = await vndBalance(env.DB, uid);
+    const diff = target - cur;
+    let balance = cur;
+    if (diff !== 0) {
+      await env.DB.prepare(
+        "UPDATE vnd_wallets SET balance = ?, updated_at = ? WHERE uid = ?")
+        .bind(target, nowSec(), uid).run();
+      balance = await vndBalance(env.DB, uid);
+      await addVndTx(env.DB, uid, diff, "migration",
+                     body.reason || "Di chuyển số dư từ bot", balance);
+    }
+    return json({ ok: true, uid, balance, diff });
+  }
+  if (path === "/admin/sepay/claim") {
+    // Bot giành quyền xử lý 1 giao dịch SePay trước khi cộng tiền,
+    // dùng chung bảng sepay_seen với /topup/check của Mini App để
+    // nạp tiền không bị cộng 2 lần khi cả bot và app cùng canh.
+    const txId = String(body.tx_id || "").trim();
+    if (!txId) return json({ error: "bad_tx" }, 400);
+    const claim = await env.DB.prepare(
+      "INSERT OR IGNORE INTO sepay_seen (tx_id, created_at) VALUES (?, ?)")
+      .bind(txId, nowSec()).run();
+    return json({ ok: true, tx_id: txId,
+                  claimed: !!(claim.meta && claim.meta.changes > 0) });
   }
   if (path === "/admin/orders") {
     const rows = await env.DB.prepare(
