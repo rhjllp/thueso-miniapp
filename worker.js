@@ -521,7 +521,7 @@ async function handleRentalCheck(env, body) {
   if (!rental) return json({ error: "rental_not_found" }, 404);
   if (rental.status !== "waiting")
     return json({ rental, balance: await vndBalance(env.DB, auth.user.uid) });
-  let expired = nowSec() - rental.created_at > 420;
+  let expired = nowSec() - rental.created_at > 300;
   if ((env.HUPSMS_KEY || env.VIOTP_KEY) && rental.viotp_id) {
     let r;
     if (env.HUPSMS_KEY && String(rental.viotp_id).startsWith("HupSMS")) {

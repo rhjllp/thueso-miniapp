@@ -561,7 +561,7 @@
   <button class="wallet" onclick="openWallet()" aria-label="M&#7903; v&#237; ti&#7873;n"><span class="ic" data-ic="wallet"></span><span>V&#237; ti&#7873;n<b id="walletBal">Xem s&#7889; d&#432;</b></span></button>
 </header>
 
-<div class="ticker"><div class="tickerTrack"><span>&#127881;&#10024; &#431;U &#272;&#195;I &#272;&#7862;C BI&#7878;T T&#7840;I TMMO &#10024;&#127881; Ng&#224;y mai shop b&#7893; sung 1 &#273;&#7907;t s&#7889; &#273;i&#7879;n tho&#7841;i m&#7899;i &#128241;&#128293; D&#7883;ch v&#7909; &#273;ang hot b&#234;n Tmmo gi&#7843;m t&#7915; 5.000&#273; c&#242;n 4.000&#273;/1 s&#7889; &#128165; Ch&#7881; t&#7915; 21/12 &#273;&#7871;n h&#7871;t 22/12 &#9200; Ch&#7901; m&#227; 4&#8211;7 ph&#250;t, kh&#244;ng c&#243; m&#227; ho&#224;n 100% v&#224;o v&#237; &#128184; Tranh th&#7911; thu&#234; ngay k&#7867;o l&#7905; nh&#233; kh&#225;ch &#417;i! &#128722;&#10084;&#65039;</span><a href="https://t.me/tmmochuyenai_bot">&#128172; Chat v&#7899;i Admin</a></div></div>
+<div class="ticker"><div class="tickerTrack"><span>&#127881;&#10024; &#431;U &#272;&#195;I &#272;&#7862;C BI&#7878;T T&#7840;I TMMO &#10024;&#127881; Ng&#224;y mai shop b&#7893; sung 1 &#273;&#7907;t s&#7889; &#273;i&#7879;n tho&#7841;i m&#7899;i &#128241;&#128293; D&#7883;ch v&#7909; &#273;ang hot b&#234;n Tmmo gi&#7843;m t&#7915; 5.000&#273; c&#242;n 4.000&#273;/1 s&#7889; &#128165; Ch&#7881; t&#7915; 21/12 &#273;&#7871;n h&#7871;t 22/12 &#9200; Ch&#7901; m&#227; 5 ph&#250;t, kh&#244;ng c&#243; m&#227; ho&#224;n 100% v&#224;o v&#237; &#128184; Tranh th&#7911; thu&#234; ngay k&#7867;o l&#7905; nh&#233; kh&#225;ch &#417;i! &#128722;&#10084;&#65039;</span><a href="https://t.me/tmmochuyenai_bot">&#128172; Chat v&#7899;i Admin</a></div></div>
 
 <div class="banner">
   <svg class="bannerDecor" viewBox="0 0 190 150" fill="none" aria-hidden="true"><path d="M8 118 Q70 30 182 74" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/><path d="M0 132 Q76 48 190 92" stroke="#a7f3d0" stroke-opacity=".5" stroke-width="1.6"/><g transform="rotate(-10 128 62)"><rect x="88" y="34" width="82" height="54" rx="12" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/><path d="M142 34v54" stroke="#ffffff" stroke-opacity=".65" stroke-dasharray="4 5"/><circle cx="112" cy="61" r="10" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.6"/></g></svg>
@@ -579,7 +579,7 @@
 </div>
 
 <div class="promise">
-  <div class="pr"><span class="ic" data-ic="shield"></span><b>Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 4&#8211;7 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
+  <div class="pr"><span class="ic" data-ic="shield"></span><b>Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 5 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
   <div class="pr"><span class="ic" data-ic="bolt"></span><b>Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
   <div class="pr"><span class="ic" data-ic="ticket"></span><b>M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, m&#7903; m&#7909;c M&#227; Shopee xem ngay trong app.</div>
   <div class="pr"><span class="ic" data-ic="bank"></span><b>N&#7841;p ti&#7873;n t&#7921; &#273;&#7897;ng</b>Qu&#233;t QR SePay, ti&#7873;n v&#224;o v&#237; trong ~30 gi&#226;y, kh&#244;ng c&#7847;n ch&#7901; admin.</div>
@@ -1020,7 +1020,7 @@ async function loadServices(){
   if (r.data.balance !== undefined) { vndBal = r.data.balance; drawVndChip(); }
   document.getElementById("svcList").innerHTML =
     '<div class="balLine"><span>S\u1ed1 d\u01b0 v\u00ed chung: <b class="num">' + fmt(vndBal || 0) +
-    '</b></span><span class="refund">Kh\u00f4ng c\u00f3 m\u00e3 sau 4\u20137 ph\u00fat: ho\u00e0n <b>100%</b></span></div>' +
+    '</b></span><span class="refund">Kh\u00f4ng c\u00f3 m\u00e3 sau 5 ph\u00fat: ho\u00e0n <b>100%</b></span></div>' +
     (svcList.length ? svcList.map(s =>
       '<div class="svc' + (s.id === 4 ? " pin" : "") + '" onclick="confirmRent(' + s.id + ')">' +
       (s.id === 4 ? '<span class="pinIc" title="D\u1ecbch v\u1ee5 ghim">' + ICONS.pin + '</span>' : "") +
@@ -1073,12 +1073,12 @@ function rentalStatusHtml(r){
       '<p style="color:var(--muted);text-align:center;line-height:1.55">Xin l\u1ed7i b\u1ea1n, s\u1ed1 n\u00e0y kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c m\u00e3. ' +
       '\u0110\u00e3 ho\u00e0n <b>' + fmt(r.paid) + '</b> v\u00e0o v\u00ed VND c\u1ee7a b\u1ea1n.</p>' +
       '<button class="buy" onclick="openRent()">\u{1f504} Thu\u00ea l\u1ea1i ngay</button>';
-  const left = Math.max(0, 420 - (Math.floor(Date.now() / 1000) - r.created_at));
+  const left = Math.max(0, 300 - (Math.floor(Date.now() / 1000) - r.created_at));
   const mm = String(Math.floor(left / 60)).padStart(2, "0"),
         ss = String(left % 60).padStart(2, "0");
   return '<div style="text-align:center;color:var(--muted)">\u23f3 \u0110ang ch\u1edd m\u00e3 OTP \u00b7 c\u00f2n <b id="rentLeft">' +
     mm + ":" + ss + '</b></div>' +
-    '<div class="countBar"><i id="rentBar" style="width:' + (left / 420 * 100) + '%"></i></div>' +
+    '<div class="countBar"><i id="rentBar" style="width:' + (left / 300 * 100) + '%"></i></div>' +
     '<p style="color:var(--muted);font-size:13px;line-height:1.55">Ch\u01b0a th\u1ea5y m\u00e3 sau 1 ph\u00fat? V\u00e0o app d\u1ecbch v\u1ee5 b\u1ea5m ' +
     '\u00abG\u1eedi l\u1ea1i m\u00e3\u00bb, ch\u1ecdn nh\u1eadn qua SMS, ki\u1ec3m tra \u0111\u00fang s\u1ed1 r\u1ed3i ch\u1edd th\u00eam 30\u201360 gi\u00e2y.</p>';
 }
@@ -1093,12 +1093,12 @@ function waitRental(r){
     '<button class="buy buy2" onclick="openRentals()">\u{1f9fe} Xem l\u1ecbch s\u1eed s\u1ed1</button>', "navRent");
   if (r.status !== "waiting") return;
   rentTick = setInterval(() => {
-    const left = Math.max(0, 420 - (Math.floor(Date.now() / 1000) - r.created_at));
+    const left = Math.max(0, 300 - (Math.floor(Date.now() / 1000) - r.created_at));
     const el = document.getElementById("rentLeft"), bar = document.getElementById("rentBar");
     if (!el) { clearInterval(rentTick); return; }
     el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" +
       String(left % 60).padStart(2, "0");
-    if (bar) bar.style.width = (left / 420 * 100) + "%";
+    if (bar) bar.style.width = (left / 300 * 100) + "%";
   }, 1000);
   const poll = async () => {
     const res = await appPost("/rental/check", {id: r.id});
@@ -1354,7 +1354,7 @@ function openProfile(){
     '<div class="menuRow" onclick="openWallet()"><span class="ic">' + ICONS.wallet + '</span>V\u00ed ti\u1ec1n v\u00e0 giao d\u1ecbch<span class="arr">\u203a</span></div>' +
     '<div class="menuRow" onclick="openWallet(true)"><span class="ic">' + ICONS.bank + '</span>N\u1ea1p ti\u1ec1n v\u00e0o v\u00ed<span class="arr">\u203a</span></div>' +
     '<div class="sec">H\u1ed7 tr\u1ee3</div>' +
-    '<div class="profile" style="line-height:1.65"><b>Ho\u00e0n ti\u1ec1n thu\u00ea s\u1ed1</b><br>Kh\u00f4ng c\u00f3 m\u00e3 sau 4\u20137 ph\u00fat \u0111\u01b0\u1ee3c ho\u00e0n 100% v\u00e0o v\u00ed chung.' +
+    '<div class="profile" style="line-height:1.65"><b>Ho\u00e0n ti\u1ec1n thu\u00ea s\u1ed1</b><br>Kh\u00f4ng c\u00f3 m\u00e3 sau 5 ph\u00fat \u0111\u01b0\u1ee3c ho\u00e0n 100% v\u00e0o v\u00ed chung.' +
     '<br><br><b>N\u1ea1p ti\u1ec1n t\u1ef1 \u0111\u1ed9ng</b><br>Gi\u1eef nguy\u00ean n\u1ed9i dung <b>NAP' + esc(myUid()) + '</b> \u0111\u1ec3 ti\u1ec1n t\u1ef1 c\u1ed9ng.' +
     '<br><br><b>\u0110\u01a1n s\u1ea3n ph\u1ea9m</b><br>Giao th\u1ee7 c\u00f4ng, gi\u1eef m\u00e3 \u0111\u01a1n \u0111\u1ec3 \u0111\u1ed1i chi\u1ebfu khi c\u1ea7n.</div>' +
     '<button class="buy buy2" onclick="go(\'support\')">M\u1edf bot \u0111\u1ec3 nh\u1eafn admin</button>',
