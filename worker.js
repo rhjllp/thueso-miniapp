@@ -414,6 +414,14 @@ async function handleServices(env, body) {
                 flash_sale: pricing.flash_sale,
                 balance: await vndBalance(env.DB, auth.user.uid) });
 }
+async function notifyAdmin(env, text) {
+  if (!env.BOT_TOKEN) return;
+  try {
+    await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: 9178696952, text }) });
+  } catch {}
+}
 async function handleRent(env, body) {
   const auth = await authUser(env, body);
   if (auth.error) return json({ error: auth.error }, auth.status);
@@ -449,6 +457,7 @@ async function handleRent(env, body) {
           svc.price, nowSec()).run();
   const rental = await env.DB.prepare("SELECT * FROM rentals WHERE id = ?")
     .bind(ins.meta.last_row_id).first();
+  await notifyAdmin(env, "🛎️ Khách thuê số trong app: ID " + uid + " thuê " + svc.name + " — " + svc.price + "đ, số " + (r.data.phoneLocal || r.data.phone || "") + ".");
   return json({ ok: true, rental, balance: held });
 }
 async function handleRentals(env, body) {
@@ -799,6 +808,7 @@ async function handleBuy(env, body) {
             items.join("\n"), "delivered", nowSec()).run();
     const order2 = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
       .bind(oid).first();
+    await notifyAdmin(env, "🛎️ Đơn mới trong app " + oid + ": ID " + uid + " mua " + prod.name + " — " + total + "đ.");
     return json({ ok: true, order: order2, balance: bal2, delivered: items });
   }
   if (productId.startsWith("ccgr_")) {
@@ -854,6 +864,7 @@ async function handleBuy(env, body) {
             nowSec()).run();
     const order2 = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
       .bind(oid).first();
+    await notifyAdmin(env, "🛎️ Đơn mới trong app " + oid + ": ID " + uid + " mua " + prod.name + " — " + total + "đ.");
     return json({ ok: true, order: order2, balance: bal2, delivered: items });
   }
   // Hàng thủ công: trừ kho thật, giao tk/mk từ kho.
@@ -888,6 +899,7 @@ async function handleBuy(env, body) {
           deliveredItems.length ? "delivered" : "manual", nowSec()).run();
   const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
     .bind(orderId).first();
+  await notifyAdmin(env, "🛎️ Đơn mới trong app " + orderId + ": ID " + uid + " mua " + name + " — " + price + "đ.");
   return json({ ok: true, order, balance, delivered: deliveredItems,
                 guide: mprod ? (mprod.guide || "") : "" });
 }
