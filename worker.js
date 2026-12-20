@@ -702,7 +702,7 @@ async function stnProducts(env) {
   return out;
 }
 async function handleProducts(env, body) {
-  const all = [...await ccgrProducts(env), ...await stnProducts(env)];
+  const all = await stnProducts(env);
   const products = all.map(p => {
     const { cost, ccgr_package_id, stn_product_id, ...pub } = p;
     return pub;
