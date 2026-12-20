@@ -673,6 +673,17 @@ const STN_AI_CATS = new Set(["canva", "capcut", "gemini", "muse ai",
   "cursor", "heygen", "kimi", "qwen", "notion", "grammarly", "veo",
   "deepseek api"]);
 let stnCache = { ts: 0, data: null };
+async function catMarkups(env) {
+  try {
+    if (env.DB) {
+      await ensureTables(env.DB);
+      const row = await env.DB.prepare(
+        "SELECT value FROM meta WHERE key = 'cat_markup_json'").first();
+      if (row) return JSON.parse(row.value) || {};
+    }
+  } catch {}
+  return {};
+}
 async function stnProducts(env) {
   if (!env.STN_KEY) return [];
   if (stnCache.data && Date.now() - stnCache.ts < 60000) return stnCache.data;
@@ -682,16 +693,20 @@ async function stnProducts(env) {
   if (!res.ok || !data || data.status !== "success")
     return stnCache.data || [];
   const markup = await ccgrMarkup(env);
+  const catMk = await catMarkups(env);
   const out = [];
   for (const cat of data.categories || []) {
     if (!STN_AI_CATS.has(String(cat.name || "").trim().toLowerCase())) continue;
     for (const pk of cat.products || []) {
       const cost = Math.trunc(Number(pk.price) || 0);
       if (cost <= 0) continue;
+      const catId = ccgrCat(pk.name, cat.name || "");
+      const m = Number.isFinite(Number(catMk[catId])) && catId in catMk
+        ? Number(catMk[catId]) : markup;
       out.push({
-        id: "stn_" + pk.id, cat: ccgrCat(pk.name, cat.name || ""),
+        id: "stn_" + pk.id, cat: catId,
         name: pk.name,
-        price: Math.ceil(cost * (1 + markup / 100) / 100) * 100,
+        price: Math.ceil(cost * (1 + m / 100) / 100) * 100,
         desc: String(pk.description || "").slice(0, 300),
         available: Math.trunc(Number(pk.amount) || 0),
         source: "stn", stn_product_id: String(pk.id), cost,
@@ -950,6 +965,13 @@ async function handleAdmin(request, env, body, path) {
       "INSERT INTO meta (key, value) VALUES ('markup_percent', ?) " +
       "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
       .bind(String(markup)).run();
+    if (body.cat_markup && typeof body.cat_markup === "object") {
+      await env.DB.prepare(
+        "INSERT INTO meta (key, value) VALUES ('cat_markup_json', ?) " +
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+        .bind(JSON.stringify(body.cat_markup)).run();
+      stnCache = { ts: 0, data: null };
+    }
     const ccgrMarkupVal = Number(body.ccgr_markup_percent);
     if (Number.isFinite(ccgrMarkupVal) && ccgrMarkupVal >= 0 &&
         ccgrMarkupVal <= 500) {
