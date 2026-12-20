@@ -1045,6 +1045,11 @@ async function handleAdmin(request, env, body, path) {
                   new: data.new.length, old: data.old.length });
   }
   if (path === "/admin/manual") {
+    if (body.action === "get") {
+      const manual = await manualProducts(env);
+      return json({ ok: true, products: manual.products || [],
+                    categories: manual.categories || [] });
+    }
     const data = { products: Array.isArray(body.products)
                      ? body.products.slice(0, 500) : [],
                    categories: Array.isArray(body.categories)
