@@ -7,7 +7,8 @@
 //   GROQ_KEY     = (tùy chọn) key Groq free cho mức Rất cao trả lời ngay
 //   FREEPI_KEY   = key Freepi (DeepSeek V4.1 Flash, mô hình DeepSeek duy nhất
 //                  Freepi hiện có theo GET /v1/models)
-//   VIOTP_KEY    = token API ViOTP (thuê số trong Mini App, trừ ví VND)
+//   HUPSMS_KEY   = API Key HupSMS (thuê số trong Mini App, trừ ví VND)
+//   VIOTP_KEY    = token API ViOTP (dự phòng khi chưa có HUPSMS_KEY)
 //   SEPAY_TOKEN  = token API SePay (kiểm tra nạp tiền tự động)
 //   MARKUP_PERCENT = (tùy chọn, không phải secret) % lợi nhuận dự phòng;
 //                    bot đồng bộ markup/flash sale thật vào bảng meta D1
@@ -386,17 +387,45 @@ async function viotpCall(env, method, path, body) {
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
 }
+async function hupCall(env, path) {
+  const sep = path.includes("?") ? "&" : "?";
+  const res = await fetch("https://hupsms.com/api/v1" + path + sep +
+    "api_key=" + encodeURIComponent(env.HUPSMS_KEY), {
+    headers: { "Accept": "application/json",
+               "User-Agent": "Mozilla/5.0 (compatible; ThueSoBot/1.0)" } });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok && data.status === "success", status: res.status, data };
+}
 let servicesCache = { ts: 0, list: null };
 async function fetchServices(env) {
   if (servicesCache.list && Date.now() - servicesCache.ts < 60000)
     return servicesCache.list;
-  const r = await viotpCall(env, "GET", "/v1/services");
-  if (!r.ok || !Array.isArray(r.data)) return null;
-  const list = r.data
+  let raw;
+  if (env.HUPSMS_KEY) {
+    const r = await hupCall(env, "/services");
+    if (!r.ok || !Array.isArray(r.data.data)) return null;
+    const best = {};
+    for (const x of r.data.data) {
+      const name = String(x.name || "").trim();
+      if (!name || !(Number(x.price) > 0)) continue;
+      const k = name.toLowerCase();
+      if (!best[k] || Number(x.price) < Number(best[k].price)) best[k] = x;
+    }
+    raw = Object.values(best).map(x => ({
+      id: Number(x.id),
+      name: Number(x.id) === 2207 ? "Shopee / ShopeePay" : String(x.name),
+      price: Number(x.price) }));
+  } else {
+    const r = await viotpCall(env, "GET", "/v1/services");
+    if (!r.ok || !Array.isArray(r.data)) return null;
+    raw = r.data;
+  }
+  const pin = env.HUPSMS_KEY ? 2207 : 4;
+  const list = raw
     .filter(x => x && x.id !== undefined && Number(x.price) > 0)
     .map(x => ({ id: Number(x.id), name: String(x.name || ""),
                  cost: Number(x.price) }))
-    .sort((a, b) => (a.id === 4 ? -1 : b.id === 4 ? 1
+    .sort((a, b) => (a.id === pin ? -1 : b.id === pin ? 1
                      : a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
   servicesCache = { ts: Date.now(), list };
   return list;
@@ -404,7 +433,7 @@ async function fetchServices(env) {
 async function handleServices(env, body) {
   const auth = await authUser(env, body);
   if (auth.error) return json({ error: auth.error }, auth.status);
-  if (!env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
+  if (!env.HUPSMS_KEY && !env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
   const list = await fetchServices(env).catch(() => null);
   if (!list) return json({ error: "viotp_error" }, 502);
   const pricing = await getPricing(env);
@@ -427,7 +456,7 @@ async function notifyAdmin(env, text) {
 async function handleRent(env, body) {
   const auth = await authUser(env, body);
   if (auth.error) return json({ error: auth.error }, auth.status);
-  if (!env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
+  if (!env.HUPSMS_KEY && !env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
   const serviceId = Math.trunc(Number(body.service_id) || 0);
   const list = await fetchServices(env).catch(() => null);
   const found = list && list.find(x => x.id === serviceId);
@@ -442,7 +471,17 @@ async function handleRent(env, body) {
   if (held === null)
     return json({ error: "insufficient_vnd", balance: await vndBalance(env.DB, uid),
                   price: svc.price }, 402);
-  const r = await viotpCall(env, "POST", "/v1/rentals", { serviceId }).catch(() => null);
+  let r;
+  if (env.HUPSMS_KEY) {
+    const hr = await hupCall(env, "/rent?serviceId=" + serviceId).catch(() => null);
+    r = hr && hr.ok && hr.data.data ? { ok: true, data: {
+      id: hr.data.data.orderId, phone: hr.data.data.phone,
+      phoneLocal: hr.data.data.phone } }
+      : { ok: false, data: { code: (hr && hr.data && hr.data.error) || "network",
+                             detail: (hr && hr.data && hr.data.message) || "" } };
+  } else {
+    r = await viotpCall(env, "POST", "/v1/rentals", { serviceId }).catch(() => null);
+  }
   if (!r || !r.ok || !r.data || r.data.id === undefined) {
     const balance = await changeVnd(env.DB, uid, svc.price, "rent_refund",
                                     "Hoàn tiền thuê số lỗi " + svc.name);
@@ -483,9 +522,21 @@ async function handleRentalCheck(env, body) {
   if (rental.status !== "waiting")
     return json({ rental, balance: await vndBalance(env.DB, auth.user.uid) });
   let expired = nowSec() - rental.created_at > 420;
-  if (env.VIOTP_KEY && rental.viotp_id) {
-    const r = await viotpCall(env, "GET",
-      "/v1/rentals/" + encodeURIComponent(rental.viotp_id)).catch(() => null);
+  if ((env.HUPSMS_KEY || env.VIOTP_KEY) && rental.viotp_id) {
+    let r;
+    if (env.HUPSMS_KEY && String(rental.viotp_id).startsWith("HupSMS")) {
+      const hr = await hupCall(env, "/check/" +
+        encodeURIComponent(rental.viotp_id)).catch(() => null);
+      r = hr && hr.ok && hr.data.data ? { ok: true, data: {
+        status: hr.data.data.status === "success" ? 1
+              : (hr.data.data.status === "expired" ||
+                 hr.data.data.status === "cancelled") ? 2 : 0,
+        code: hr.data.data.otp || "",
+        content: hr.data.data.smsContent || "" } } : null;
+    } else {
+      r = await viotpCall(env, "GET",
+        "/v1/rentals/" + encodeURIComponent(rental.viotp_id)).catch(() => null);
+    }
     if (r && r.ok && r.data) {
       if (Number(r.data.status) === 1 && r.data.code) {
         await env.DB.prepare(
