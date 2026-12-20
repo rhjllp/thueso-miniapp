@@ -369,8 +369,9 @@ async function getPricing(env) {
 }
 // Như bot: giá gốc + markup, trừ flash sale trên giá sau markup,
 // làm tròn lên tới 100đ.
-function sellPrice(pricing, cost) {
-  let raw = Number(cost) * (1 + pricing.markup_percent / 100);
+function sellPrice(pricing, cost, id) {
+  let raw = Number(id) === 2207 ? 5000
+    : Number(cost) * (1 + pricing.markup_percent / 100);
   if (pricing.flash_sale)
     raw *= 1 - pricing.flash_sale.discount_percent / 100;
   return Math.ceil(raw / 100) * 100;
@@ -440,7 +441,7 @@ async function handleServices(env, body) {
   const q = String(body.q || "").trim().toLowerCase();
   const out = (q ? list.filter(x => x.name.toLowerCase().includes(q)) : list)
     .slice(0, 50)
-    .map(x => ({ ...x, price: sellPrice(pricing, x.cost) }));
+    .map(x => ({ ...x, price: sellPrice(pricing, x.cost, x.id) }));
   return json({ services: out, markup_percent: pricing.markup_percent,
                 flash_sale: pricing.flash_sale,
                 balance: await vndBalance(env.DB, auth.user.uid) });
@@ -462,7 +463,7 @@ async function handleRent(env, body) {
   const found = list && list.find(x => x.id === serviceId);
   if (!found) return json({ error: "service_not_found" }, 404);
   const pricing = await getPricing(env);
-  const svc = { ...found, price: sellPrice(pricing, found.cost) };
+  const svc = { ...found, price: sellPrice(pricing, found.cost, found.id) };
   const uid = auth.user.uid;
   // Giữ tiền nguyên tử trước khi gọi ViOTP để không thuê trùng khi bấm 2 lần /
   // số dư đổi giữa chừng; ViOTP lỗi thì hoàn ngay, khách không mất tiền.
