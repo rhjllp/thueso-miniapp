@@ -593,7 +593,7 @@ async function handleShopee(env, body) {
 /* ---------- Nguồn hàng Công Cụ Giá Rẻ cho Mini App ---------- */
 const CCGR_CAT_MAP = [
   ["netflix","netflix"],["spotify","spotify"],["youtube","youtube"],
-  ["chatgpt","chatgpt"],["gemini","google-ai"],["capcut","capcut"],
+  ["muse","muse-ai"],["chatgpt","chatgpt"],["gemini","google-ai"],["capcut","capcut"],
   ["canva","canva"],["wink","wink"],["notion","notion"],["zoom","zoom"],
   ["duolingo","duolingo"],["adobe","adobe"],["key windows","key-windows"],
   ["microsoft","microsoft"],["office","microsoft"],["windows","key-windows"],
