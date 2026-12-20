@@ -545,7 +545,7 @@
   @keyframes aFloat{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 10px 22px rgba(99,102,241,.35))}50%{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 20px 34px rgba(45,212,191,.45))}}
   .aMini .aLogoImg{filter:none}
   @media (prefers-reduced-motion:reduce){.aGreet .aLogo{animation:none}}
-</style>
+.ticker{overflow:hidden;background:linear-gradient(90deg,#065f46,#0ea5a4,#2563eb);color:#fff;border-radius:14px;padding:9px 0;margin:10px 0 4px;box-shadow:0 6px 18px rgba(6,95,70,.25)}.tickerTrack{display:inline-flex;gap:48px;white-space:nowrap;font-size:13px;font-weight:600;animation:tick 26s linear infinite;padding-left:100%}.tickerTrack a{color:#fde68a;font-weight:800;text-decoration:none}@keyframes tick{to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.tickerTrack{animation:none;padding-left:12px}}</style>
 </head>
 <body>
 <div id="shopView">
@@ -560,6 +560,8 @@
   </div>
   <button class="wallet" onclick="openWallet()" aria-label="M&#7903; v&#237; ti&#7873;n"><span class="ic" data-ic="wallet"></span><span>V&#237; ti&#7873;n<b id="walletBal">Xem s&#7889; d&#432;</b></span></button>
 </header>
+
+<div class="ticker"><div class="tickerTrack"><span>&#128226; Shop &#273;&#227; gi&#7843;m th&#7901;i gian ch&#7901; s&#7889; xu&#7889;ng c&#242;n 4&#8211;7 ph&#250;t &#273;&#7875; kh&#225;ch kh&#244;ng c&#7847;n ch&#7901; qu&#225; l&#226;u. Kh&#244;ng c&#243; m&#227; trong th&#7901;i gian n&#224;y, ti&#7873;n t&#7921; ho&#224;n 100% v&#224;o v&#237;. &#128591; Xin l&#7895;i s&#7921; b&#7845;t ti&#7879;n n&#7871;u s&#7889; b&#7883; l&#7895;i. C&#7847;n admin h&#7895; tr&#7907;, nh&#7855;n qua TikTok ho&#7863;c Telegram c&#7911;a admin nh&#233;!</span><a href="https://t.me/tmmochuyenai_bot">&#128172; Chat v&#7899;i Admin</a></div></div>
 
 <div class="banner">
   <svg class="bannerDecor" viewBox="0 0 190 150" fill="none" aria-hidden="true"><path d="M8 118 Q70 30 182 74" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/><path d="M0 132 Q76 48 190 92" stroke="#a7f3d0" stroke-opacity=".5" stroke-width="1.6"/><g transform="rotate(-10 128 62)"><rect x="88" y="34" width="82" height="54" rx="12" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/><path d="M142 34v54" stroke="#ffffff" stroke-opacity=".65" stroke-dasharray="4 5"/><circle cx="112" cy="61" r="10" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.6"/></g></svg>
@@ -577,7 +579,6 @@
 </div>
 
 <div class="promise">
-  <div class="pr" style="background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #f59e0b"><span class="ic" data-ic="shield"></span><b>Th&#244;ng b&#225;o: ch&#7901; m&#227; 4&#8211;7 ph&#250;t</b>Shop &#273;&#227; gi&#7843;m th&#7901;i gian ch&#7901; s&#7889; xu&#7889;ng c&#242;n 4&#8211;7 ph&#250;t, kh&#244;ng c&#243; m&#227; ho&#224;n 100%. Xin l&#7895;i s&#7921; b&#7845;t ti&#7879;n n&#7871;u s&#7889; b&#7883; l&#7895;i. C&#7847;n admin h&#7895; tr&#7907;, nh&#7855;n qua TikTok ho&#7863;c Telegram c&#7911;a admin nh&#233;!<br><a href="https://t.me/tmmochuyenai_bot" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:12px;background:#229ed9;color:#fff;font-weight:700;text-decoration:none">&#128172; Chat v&#7899;i Admin</a></div>
   <div class="pr"><span class="ic" data-ic="shield"></span><b>Ho&#224;n ti&#7873;n 100%</b>Thu&#234; s&#7889; kh&#244;ng c&#243; m&#227; sau 4&#8211;7 ph&#250;t, ti&#7873;n t&#7921; ho&#224;n v&#224;o v&#237; k&#232;m b&#7843;ng ho&#224;n ti&#7873;n.</div>
   <div class="pr"><span class="ic" data-ic="bolt"></span><b>Nh&#7853;n m&#227; t&#7913;c th&#236;</b>997 d&#7883;ch v&#7909;: Shopee, Facebook, Zalo, TikTok... &#272;&#7871;m ng&#432;&#7907;c + n&#250;t sao ch&#233;p s&#7889;.</div>
   <div class="pr"><span class="ic" data-ic="ticket"></span><b>M&#227; Shopee 0&#273;</b>C&#7853;p nh&#7853;t m&#7895;i 2 ph&#250;t, m&#7903; m&#7909;c M&#227; Shopee xem ngay trong app.</div>
