@@ -589,6 +589,83 @@ async function handleShopee(env, body) {
     return json({ updated: "", new: [], old: [], error: "shopee_unavailable" });
   }
 }
+
+/* ---------- Nguồn hàng Công Cụ Giá Rẻ cho Mini App ---------- */
+const CCGR_CAT_MAP = [
+  ["netflix","netflix"],["spotify","spotify"],["youtube","youtube"],
+  ["chatgpt","chatgpt"],["gemini","gemini"],["capcut","capcut"],
+  ["canva","canva"],["wink","wink"],["notion","notion"],["zoom","zoom"],
+  ["duolingo","duolingo"],["adobe","adobe"],["key windows","key-windows"],
+  ["microsoft","microsoft"],["office","microsoft"],["windows","key-windows"],
+  ["figma","figma"],["vpn","vpn"],["icloud","vpn"],["grok","grok"],
+  ["perplexity","grok"],["claude","claude"],["veo","veo3"],["kling","veo3"],
+  ["elevenlabs","heygen"],["grammarly","notion"],["meitu","wink"],
+];
+const CCGR_CATS = [
+  {id:"netflix",name:"Netflix Premium",icon:"🎬"},
+  {id:"adobe",name:"Adobe Creative Cloud",icon:"🅰️"},
+  {id:"microsoft",name:"Microsoft 365",icon:"🪟"},
+  {id:"spotify",name:"Spotify Premium",icon:"🎵"},
+  {id:"youtube",name:"YouTube Premium",icon:"▶️"},
+];
+function ccgrCat(pkgName, slug) {
+  for (const text of [String(pkgName).toLowerCase(), String(slug).toLowerCase()])
+    for (const [key, cat] of CCGR_CAT_MAP)
+      if (text.includes(key)) return cat;
+  return "google-ai";
+}
+async function ccgrMarkup(env) {
+  try {
+    if (env.DB) {
+      await ensureTables(env.DB);
+      const row = await env.DB.prepare(
+        "SELECT value FROM meta WHERE key = 'ccgr_markup_percent'").first();
+      if (row) { const v = Number(row.value); if (Number.isFinite(v)) return v; }
+    }
+  } catch {}
+  return 20;
+}
+async function ccgrFetch(env, sub, init) {
+  const res = await fetch("https://congcugiare.store/api/v1/" + sub, init);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || !data.success) return null;
+  return data.data;
+}
+function ccgrHeaders(env, extra) {
+  return Object.assign({ "Accept": "application/json",
+    "X-API-Key": env.CCGR_KEY, "X-API-Secret": env.CCGR_SECRET }, extra || {});
+}
+let ccgrCache = { ts: 0, data: null };
+async function ccgrProducts(env) {
+  if (!env.CCGR_KEY || !env.CCGR_SECRET) return [];
+  if (ccgrCache.data && Date.now() - ccgrCache.ts < 60000) return ccgrCache.data;
+  const data = await ccgrFetch(env, "products/list",
+    { headers: ccgrHeaders(env) });
+  if (!data) return ccgrCache.data || [];
+  const markup = await ccgrMarkup(env);
+  const out = [];
+  for (const prod of data.products || []) {
+    for (const pk of prod.packages || []) {
+      if (pk.delivery_type === "workspace") continue;
+      const cost = Math.trunc(Number(pk.final_price) || 0);
+      if (cost <= 0) continue;
+      out.push({
+        id: "ccgr_" + pk.id, cat: ccgrCat(pk.name, prod.slug || ""),
+        name: pk.name,
+        price: Math.ceil(cost * (1 + markup / 100) / 100) * 100,
+        desc: String(prod.description || "").slice(0, 300),
+        available: Math.trunc(Number(pk.stock_count) || 0),
+        source: "ccgr", ccgr_package_id: String(pk.id), cost,
+      });
+    }
+  }
+  ccgrCache = { ts: Date.now(), data: out };
+  return out;
+}
+async function handleProducts(env, body) {
+  const products = await ccgrProducts(env);
+  return json({ ok: true, categories: CCGR_CATS, products });
+}
 async function handleBuy(env, body) {
   const auth = await authUser(env, body);
   if (auth.error) return json({ error: auth.error }, auth.status);
@@ -601,6 +678,61 @@ async function handleBuy(env, body) {
   if (!productId || price <= 0 || price > 100000000)
     return json({ error: "bad_order" }, 400);
   const uid = auth.user.uid;
+  if (productId.startsWith("ccgr_")) {
+    const pkgId = productId.slice(5);
+    const list = await ccgrProducts(env);
+    const prod = list.find(p => p.ccgr_package_id === pkgId);
+    if (!prod) return json({ error: "product_not_found" }, 404);
+    if (prod.available < qty) return json({ error: "out_of_stock" }, 409);
+    let total = prod.price * qty;
+    if (body.promo) total -= Math.min(15000, Math.round(total * 0.10));
+    const bal2 = await changeVnd(env.DB, uid, -total, "buy",
+                                 "Mua " + prod.name + " x" + qty);
+    if (bal2 === null)
+      return json({ error: "insufficient_vnd",
+                    balance: await vndBalance(env.DB, uid), price: total }, 402);
+    const oid = "DH" + Date.now().toString(36).toUpperCase() +
+      Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
+    const data = await ccgrFetch(env, "orders/create", {
+      method: "POST",
+      headers: ccgrHeaders(env, { "Content-Type": "application/json",
+                                   "Idempotency-Key": oid }),
+      body: JSON.stringify({ items: [{ package_id: pkgId, quantity: qty }] }),
+    });
+    const orders = (data && data.orders) || [];
+    let items = [];
+    for (const od of orders) items = items.concat((od.delivery || {}).items || []);
+    for (const od of orders) {
+      let waited = 0;
+      while (!items.length && od.order_id && waited < 60) {
+        await new Promise(r => setTimeout(r, 5000));
+        waited += 5;
+        const st = await ccgrFetch(env,
+          "orders/status?order_id=" + encodeURIComponent(od.order_id),
+          { headers: ccgrHeaders(env) });
+        if (st) {
+          items = items.concat((st.delivery || {}).items || []);
+          if (["completed","failed","cancelled","refunded"].includes(st.status))
+            break;
+        }
+      }
+    }
+    if (!orders.length) {
+      const refundBal = await changeVnd(env.DB, uid, total, "refund",
+                                        "Hoàn tiền đơn lỗi " + oid);
+      return json({ error: "supplier_error", balance: refundBal }, 502);
+    }
+    ccgrCache = { ts: 0, data: null };
+    await env.DB.prepare(
+      "INSERT INTO orders (id, uid, product_id, product_name, price, qty, delivered, status, created_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(oid, uid, productId, prod.name, total, qty,
+            items.join("\n"), items.length ? "delivered" : "manual",
+            nowSec()).run();
+    const order2 = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
+      .bind(oid).first();
+    return json({ ok: true, order: order2, balance: bal2, delivered: items });
+  }
   const balance = await changeVnd(env.DB, uid, -price, "buy",
                                   "Mua " + (name || productId) + " x" + qty);
   if (balance === null)
@@ -730,6 +862,15 @@ async function handleAdmin(request, env, body, path) {
       "INSERT INTO meta (key, value) VALUES ('markup_percent', ?) " +
       "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
       .bind(String(markup)).run();
+    const ccgrMarkupVal = Number(body.ccgr_markup_percent);
+    if (Number.isFinite(ccgrMarkupVal) && ccgrMarkupVal >= 0 &&
+        ccgrMarkupVal <= 500) {
+      await env.DB.prepare(
+        "INSERT INTO meta (key, value) VALUES ('ccgr_markup_percent', ?) " +
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+        .bind(String(ccgrMarkupVal)).run();
+      ccgrCache = { ts: 0, data: null };
+    }
     if (flashSale)
       await env.DB.prepare(
         "INSERT INTO meta (key, value) VALUES ('flash_sale', ?) " +
@@ -831,6 +972,7 @@ export default {
       if (path === "/topup/check") return await handleTopupCheck(env, body);
       if (path === "/shopee") return await handleShopee(env, body);
       if (path === "/buy") return await handleBuy(env, body);
+      if (path === "/products") return await handleProducts(env, body);
       if (path.startsWith("/admin/")) return await handleAdmin(request, env, body, path);
       return json({ error: "not_found" }, 404);
     } catch (e) {
