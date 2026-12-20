@@ -716,13 +716,29 @@ async function stnProducts(env) {
   stnCache = { ts: Date.now(), data: out };
   return out;
 }
+async function manualProducts(env) {
+  try {
+    if (env.DB) {
+      await ensureTables(env.DB);
+      const row = await env.DB.prepare(
+        "SELECT value FROM meta WHERE key = 'manual_products'").first();
+      if (row) return JSON.parse(row.value) || { products: [], categories: [] };
+    }
+  } catch {}
+  return { products: [], categories: [] };
+}
 async function handleProducts(env, body) {
   const all = await stnProducts(env);
   const products = all.map(p => {
     const { cost, ccgr_package_id, stn_product_id, ...pub } = p;
     return pub;
   });
-  return json({ ok: true, categories: CCGR_CATS, products });
+  const manual = await manualProducts(env);
+  const cats = [...CCGR_CATS];
+  for (const c of manual.categories || [])
+    if (!cats.some(x => x.id === c.id)) cats.push(c);
+  return json({ ok: true, categories: cats,
+                products: [...(manual.products || []), ...products] });
 }
 async function handleBuy(env, body) {
   const auth = await authUser(env, body);
@@ -1003,6 +1019,17 @@ async function handleAdmin(request, env, body, path) {
     shopeeCache = { ts: 0, data: null };
     return json({ ok: true, updated: data.updated,
                   new: data.new.length, old: data.old.length });
+  }
+  if (path === "/admin/manual") {
+    const data = { products: Array.isArray(body.products)
+                     ? body.products.slice(0, 500) : [],
+                   categories: Array.isArray(body.categories)
+                     ? body.categories.slice(0, 100) : [] };
+    await env.DB.prepare(
+      "INSERT INTO meta (key, value) VALUES ('manual_products', ?) " +
+      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(JSON.stringify(data)).run();
+    return json({ ok: true, products: data.products.length });
   }
   if (path === "/admin/orders") {
     const rows = await env.DB.prepare(
