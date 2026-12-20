@@ -646,7 +646,8 @@ async function ccgrProducts(env) {
   const out = [];
   for (const prod of data.products || []) {
     for (const pk of prod.packages || []) {
-      if (pk.delivery_type === "workspace") continue;
+      if (pk.delivery_type === "workspace" || pk.requires_email ||
+          (pk.fields && pk.fields.length)) continue;
       const cost = Math.trunc(Number(pk.final_price) || 0);
       if (cost <= 0) continue;
       out.push({
@@ -663,7 +664,10 @@ async function ccgrProducts(env) {
   return out;
 }
 async function handleProducts(env, body) {
-  const products = await ccgrProducts(env);
+  const products = (await ccgrProducts(env)).map(p => {
+    const { cost, ccgr_package_id, ...pub } = p;
+    return pub;
+  });
   return json({ ok: true, categories: CCGR_CATS, products });
 }
 async function handleBuy(env, body) {
