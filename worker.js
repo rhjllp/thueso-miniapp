@@ -471,7 +471,7 @@ async function handleRentalCheck(env, body) {
   if (!rental) return json({ error: "rental_not_found" }, 404);
   if (rental.status !== "waiting")
     return json({ rental, balance: await vndBalance(env.DB, auth.user.uid) });
-  let expired = nowSec() - rental.created_at > 480;
+  let expired = nowSec() - rental.created_at > 420;
   if (env.VIOTP_KEY && rental.viotp_id) {
     const r = await viotpCall(env, "GET",
       "/v1/rentals/" + encodeURIComponent(rental.viotp_id)).catch(() => null);
