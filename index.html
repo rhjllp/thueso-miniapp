@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Thu&#234; S&#7889; Gi&#225; R&#7867; &#8212; Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -545,7 +545,8 @@
   @keyframes aFloat{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 10px 22px rgba(99,102,241,.35))}50%{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 20px 34px rgba(45,212,191,.45))}}
   .aMini .aLogoImg{filter:none}
   @media (prefers-reduced-motion:reduce){.aGreet .aLogo{animation:none}}
-.ticker{overflow:hidden;background:linear-gradient(90deg,#065f46,#0ea5a4,#2563eb);color:#fff;border-radius:14px;padding:9px 0;margin:10px 0 4px;box-shadow:0 6px 18px rgba(6,95,70,.25)}.tickerTrack{display:inline-flex;gap:48px;white-space:nowrap;font-size:13px;font-weight:600;animation:tick 26s linear infinite;padding-left:100%}.tickerTrack a{color:#fde68a;font-weight:800;text-decoration:none}@keyframes tick{to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.tickerTrack{animation:none;padding-left:12px}}</style>
+.ticker{overflow:hidden;background:linear-gradient(90deg,#065f46,#0ea5a4,#2563eb);color:#fff;border-radius:14px;padding:9px 0;margin:10px 0 4px;box-shadow:0 6px 18px rgba(6,95,70,.25)}.tickerTrack{display:inline-flex;gap:48px;white-space:nowrap;font-size:13px;font-weight:600;animation:tick 26s linear infinite;padding-left:100%}.tickerTrack a{color:#fde68a;font-weight:800;text-decoration:none}@keyframes tick{to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.tickerTrack{animation:none;padding-left:12px}}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+</style>
 </head>
 <body>
 <div id="shopView">
@@ -2224,5 +2225,6 @@ render();
 loadCcgr();
 loadVnd();
 </script>
+<script>document.addEventListener('gesturestart',function(e){e.preventDefault()});document.addEventListener('dblclick',function(e){e.preventDefault()});</script>
 </body>
 </html>
