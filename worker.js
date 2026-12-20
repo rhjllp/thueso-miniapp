@@ -562,6 +562,21 @@ async function handleShopee(env, body) {
   if (auth.error) return json({ error: auth.error }, auth.status);
   if (shopeeCache.data && Date.now() - shopeeCache.ts < 60000)
     return json(shopeeCache.data);
+  // Ưu tiên mã bot đồng bộ vào D1 (mới nhất); chưa có mới đọc GitHub.
+  try {
+    if (env.DB) {
+      await ensureTables(env.DB);
+      const row = await env.DB.prepare(
+        "SELECT value FROM meta WHERE key = 'shopee_codes'").first();
+      if (row && row.value) {
+        const data = JSON.parse(row.value);
+        const out = { updated: data.updated || "", new: data.new || [],
+                      old: data.old || [] };
+        shopeeCache = { ts: Date.now(), data: out };
+        return json(out);
+      }
+    }
+  } catch {}
   try {
     const res = await fetch(
       "https://raw.githubusercontent.com/rhjllp/thueso-miniapp/main/shopee_codes.json");
@@ -724,6 +739,20 @@ async function handleAdmin(request, env, body, path) {
       await env.DB.prepare("DELETE FROM meta WHERE key = 'flash_sale'").run();
     return json({ ok: true, markup_percent: markup, flash_sale: flashSale });
   }
+  if (path === "/admin/shopee") {
+    // Bot đồng bộ mã Shopee mới nhất vào D1 để Mini App không hiện
+    // mã cũ trên GitHub (mã đổi mỗi 2 phút).
+    const data = { updated: String(body.updated || ""),
+                   new: Array.isArray(body.new) ? body.new.slice(0, 20) : [],
+                   old: Array.isArray(body.old) ? body.old.slice(0, 20) : [] };
+    await env.DB.prepare(
+      "INSERT INTO meta (key, value) VALUES ('shopee_codes', ?) " +
+      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(JSON.stringify(data)).run();
+    shopeeCache = { ts: 0, data: null };
+    return json({ ok: true, updated: data.updated,
+                  new: data.new.length, old: data.old.length });
+  }
   if (path === "/admin/orders") {
     const rows = await env.DB.prepare(
       "SELECT * FROM orders ORDER BY created_at DESC LIMIT 100").all();
@@ -744,6 +773,41 @@ async function handleAdmin(request, env, body, path) {
     } catch { return json({ error: "gift_exists" }, 409); }
     return json({ ok: true, code, amount, max_uses: maxUses,
                   expires_at: days ? nowSec() + days * 86400 : 0 });
+  }
+  if (path === "/admin/ccgr") {
+    // Proxy Công Cụ Giá Rẻ: bot gọi qua Worker vì API bắt gửi cặp
+    // X-API-Key + X-API-Secret cùng lúc. Secret CCGR_KEY/CCGR_SECRET.
+    if (!env.CCGR_KEY || !env.CCGR_SECRET)
+      return json({ error: "ccgr_not_configured" }, 501);
+    const allowed = {
+      "products/list": "GET", "categories/list": "GET",
+      "account/balance": "GET", "account/info": "GET",
+      "orders/create": "POST", "orders/status": "GET",
+      "orders/list": "GET",
+    };
+    const sub = String(body.path || "").replace(/^\/+/, "");
+    if (!allowed[sub]) return json({ error: "bad_path" }, 400);
+    const headers = { "Accept": "application/json",
+      "X-API-Key": env.CCGR_KEY, "X-API-Secret": env.CCGR_SECRET };
+    const init = { method: allowed[sub], headers };
+    let url = "https://congcugiare.store/api/v1/" + sub;
+    if (allowed[sub] === "POST") {
+      headers["Content-Type"] = "application/json";
+      if (body.idempotency_key)
+        headers["Idempotency-Key"] = String(body.idempotency_key);
+      init.body = JSON.stringify(body.payload || {});
+    } else if (body.query && typeof body.query === "object") {
+      const qs = new URLSearchParams();
+      for (const [k, v] of Object.entries(body.query))
+        if (v !== null && v !== undefined) qs.set(k, String(v));
+      const s = qs.toString();
+      if (s) url += "?" + s;
+    }
+    const res = await fetch(url, init);
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch { data = { raw: text.slice(0, 2000) }; }
+    return json({ ok: res.ok, status: res.status, data });
   }
   return json({ error: "not_found" }, 404);
 }
