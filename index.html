@@ -538,6 +538,12 @@
     border-color:transparent}
   @media (prefers-reduced-motion:reduce){.banner{animation:none}
     .sheet.open .box{animation:none}}
+
+  .aLogoImg{width:100%;height:100%;object-fit:contain;display:block;
+    filter:drop-shadow(0 10px 26px #06f3e655)}
+  .aGreet .aLogo{width:118px;height:118px;animation:aBreath 3.6s ease-in-out infinite}
+  .aMini .aLogoImg{filter:none}
+  @media (prefers-reduced-motion:reduce){.aGreet .aLogo{animation:none}}
 </style>
 </head>
 <body>
@@ -1346,10 +1352,7 @@ function openProfile(){
 }
 
 /* ---- ASTRAL AI Chat ---- */
-const A_LOGO = '<svg viewBox="0 0 100 100" fill="none" width="100%" height="100%">'
-  + '<path d="M50 6 L88 82 L66 82 L50 44 L34 82 L12 82 Z" fill="currentColor" opacity=".92"/>'
-  + '<circle cx="50" cy="70" r="7" fill="var(--c-acc2)"/>'
-  + '<path d="M14 62 Q50 88 86 62" stroke="var(--c-acc2)" stroke-width="4" stroke-linecap="round"/></svg>';
+const A_LOGO = '<img class="aLogoImg" src="assets/astral-ai.svg" alt="ASTRAL AI">';
 const AI_MODELS = [
   {id:"claude", name:"Claude Opus 5.5", sub:"Ph\u00e2n t\u00edch s\u00e2u", badge:"PRO", color:"#D97757",
    desc:"Ph\u00e2n t\u00edch t\u00e0i li\u1ec7u d\u00e0i, vi\u1ebft n\u1ed9i dung, suy lu\u1eadn k\u1ef9. H\u1ed7 tr\u1ee3 \u0111\u1ecdc \u1ea3nh."},
