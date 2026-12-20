@@ -602,6 +602,7 @@ const CCGR_CAT_MAP = [
   ["elevenlabs","heygen"],["grammarly","notion"],["meitu","wink"],
 ];
 const CCGR_CATS = [
+  {id:"muse-ai",name:"Muse AI",icon:"〽️"},
   {id:"netflix",name:"Netflix Premium",icon:"🎬"},
   {id:"adobe",name:"Adobe Creative Cloud",icon:"🅰️"},
   {id:"microsoft",name:"Microsoft 365",icon:"🪟"},
@@ -650,6 +651,9 @@ async function ccgrProducts(env) {
           (pk.fields && pk.fields.length)) continue;
       const cost = Math.trunc(Number(pk.final_price) || 0);
       if (cost <= 0) continue;
+      if (["netflix", "adobe", "microsoft", "key-windows", "spotify",
+           "youtube", "duolingo", "wink", "vpn", "figma", "zoom"]
+          .includes(ccgrCat(pk.name, prod.slug || ""))) continue;
       out.push({
         id: "ccgr_" + pk.id, cat: ccgrCat(pk.name, prod.slug || ""),
         name: pk.name,
@@ -663,9 +667,44 @@ async function ccgrProducts(env) {
   ccgrCache = { ts: Date.now(), data: out };
   return out;
 }
+
+const STN_AI_CATS = new Set(["canva", "capcut", "gemini", "muse ai",
+  "chatgpt", "grok", "elevenlabs", "claude", "veo 4", "suno", "kling",
+  "cursor", "heygen", "kimi", "qwen", "notion", "grammarly", "veo",
+  "deepseek api"]);
+let stnCache = { ts: 0, data: null };
+async function stnProducts(env) {
+  if (!env.STN_KEY) return [];
+  if (stnCache.data && Date.now() - stnCache.ts < 60000) return stnCache.data;
+  const res = await fetch("https://shoptainguyenmmo.vn/api/products.php?api_key=" +
+    encodeURIComponent(env.STN_KEY), { headers: { Accept: "application/json" } });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || data.status !== "success")
+    return stnCache.data || [];
+  const markup = await ccgrMarkup(env);
+  const out = [];
+  for (const cat of data.categories || []) {
+    if (!STN_AI_CATS.has(String(cat.name || "").trim().toLowerCase())) continue;
+    for (const pk of cat.products || []) {
+      const cost = Math.trunc(Number(pk.price) || 0);
+      if (cost <= 0) continue;
+      out.push({
+        id: "stn_" + pk.id, cat: ccgrCat(pk.name, cat.name || ""),
+        name: pk.name,
+        price: Math.ceil(cost * (1 + markup / 100) / 100) * 100,
+        desc: String(pk.description || "").slice(0, 300),
+        available: Math.trunc(Number(pk.amount) || 0),
+        source: "stn", stn_product_id: String(pk.id), cost,
+      });
+    }
+  }
+  stnCache = { ts: Date.now(), data: out };
+  return out;
+}
 async function handleProducts(env, body) {
-  const products = (await ccgrProducts(env)).map(p => {
-    const { cost, ccgr_package_id, ...pub } = p;
+  const all = [...await ccgrProducts(env), ...await stnProducts(env)];
+  const products = all.map(p => {
+    const { cost, ccgr_package_id, stn_product_id, ...pub } = p;
     return pub;
   });
   return json({ ok: true, categories: CCGR_CATS, products });
@@ -682,6 +721,51 @@ async function handleBuy(env, body) {
   if (!productId || price <= 0 || price > 100000000)
     return json({ error: "bad_order" }, 400);
   const uid = auth.user.uid;
+  if (productId.startsWith("stn_")) {
+    const pid = productId.slice(4);
+    const list = await stnProducts(env);
+    const prod = list.find(p => p.stn_product_id === pid);
+    if (!prod) return json({ error: "product_not_found" }, 404);
+    if (prod.available < qty) return json({ error: "out_of_stock" }, 409);
+    let total = prod.price * qty;
+    if (body.promo) total -= Math.min(15000, Math.round(total * 0.10));
+    const bal2 = await changeVnd(env.DB, uid, -total, "buy",
+                                 "Mua " + prod.name + " x" + qty);
+    if (bal2 === null)
+      return json({ error: "insufficient_vnd",
+                    balance: await vndBalance(env.DB, uid), price: total }, 402);
+    const oid = "DH" + Date.now().toString(36).toUpperCase() +
+      Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
+    let items = [];
+    try {
+      const res = await fetch(
+        "https://shoptainguyenmmo.vn/api/buy_product?api_key=" +
+        encodeURIComponent(env.STN_KEY), {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded",
+                     Accept: "application/json" },
+          body: new URLSearchParams({ action: "buyProduct", id: pid,
+                                      amount: String(qty) }).toString(),
+        });
+      const data = await res.json().catch(() => null);
+      if (data && data.status === "success")
+        items = (data.data || []).map(String);
+    } catch {}
+    if (!items.length) {
+      const refundBal = await changeVnd(env.DB, uid, total, "refund",
+                                        "Hoàn tiền đơn lỗi " + oid);
+      return json({ error: "supplier_error", balance: refundBal }, 502);
+    }
+    stnCache = { ts: 0, data: null };
+    await env.DB.prepare(
+      "INSERT INTO orders (id, uid, product_id, product_name, price, qty, delivered, status, created_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(oid, uid, productId, prod.name, total, qty,
+            items.join("\n"), "delivered", nowSec()).run();
+    const order2 = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
+      .bind(oid).first();
+    return json({ ok: true, order: order2, balance: bal2, delivered: items });
+  }
   if (productId.startsWith("ccgr_")) {
     const pkgId = productId.slice(5);
     const list = await ccgrProducts(env);
