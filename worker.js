@@ -111,7 +111,7 @@ async function ensureTables(db) {
   ]);
   tablesReady = true;
 }
-async function ensureUser(db, uid, name) {
+async function ensureUser(db, uid, name, env) {
   await ensureTables(db);
   const ins = await db.prepare(
     "INSERT OR IGNORE INTO users (uid, name, balance, total_used, created_at) " +
@@ -121,6 +121,8 @@ async function ensureUser(db, uid, name) {
       "INSERT INTO transactions (uid, amount, kind, reason, balance_after, created_at) " +
       "VALUES (?, ?, 'welcome', ?, ?, ?)")
       .bind(uid, WELCOME_TOKENS, "Token chào mừng", WELCOME_TOKENS, nowSec()).run();
+    if (env && String(uid) !== "9178696952")
+      await notifyAdmin(env, "👤 Có khách mới vào app! ID " + uid + (name ? " (" + name + ")" : "") + ".");
   } else if (name) {
     await db.prepare("UPDATE users SET name = ? WHERE uid = ?")
       .bind(name, uid).run();
@@ -138,7 +140,7 @@ async function authUser(env, body) {
   if (!env.DB || !env.BOT_TOKEN) return { error: "wallet_not_configured", status: 501 };
   const u = await verifyInitData(body && body.initData, env.BOT_TOKEN);
   if (!u) return { error: "invalid_init_data", status: 401 };
-  const user = await ensureUser(env.DB, u.uid, u.name);
+  const user = await ensureUser(env.DB, u.uid, u.name, env);
   return { user };
 }
 
@@ -556,6 +558,7 @@ async function handleTopupCheck(env, body) {
     if (m && amount > 0) {
       await ensureVnd(env.DB, m[1]);
       await changeVnd(env.DB, m[1], amount, "topup", "Nạp tiền tự động SePay");
+      await notifyAdmin(env, "🏦 Khách " + m[1] + " nạp " + amount + "đ qua SePay trong app.");
       if (m[1] === auth.user.uid) credited += amount;
     }
   }
