@@ -737,8 +737,12 @@ async function handleProducts(env, body) {
   const cats = [...CCGR_CATS];
   for (const c of manual.categories || [])
     if (!cats.some(x => x.id === c.id)) cats.push(c);
+  const manualPub = (manual.products || []).map(p => {
+    const { stock, ...pub } = p;
+    return pub;
+  });
   return json({ ok: true, categories: cats,
-                products: [...(manual.products || []), ...products] });
+                products: [...manualPub, ...products] });
 }
 async function handleBuy(env, body) {
   const auth = await authUser(env, body);
@@ -852,20 +856,40 @@ async function handleBuy(env, body) {
       .bind(oid).first();
     return json({ ok: true, order: order2, balance: bal2, delivered: items });
   }
+  // Hàng thủ công: trừ kho thật, giao tk/mk từ kho.
+  const manual = await manualProducts(env);
+  const mprod = (manual.products || []).find(p => p.id === productId);
+  let deliveredItems = [];
+  if (mprod) {
+    if (Number(mprod.available || 0) < qty)
+      return json({ error: "out_of_stock" }, 409);
+  }
   const balance = await changeVnd(env.DB, uid, -price, "buy",
                                   "Mua " + (name || productId) + " x" + qty);
   if (balance === null)
     return json({ error: "insufficient_vnd",
                   balance: await vndBalance(env.DB, uid), price }, 402);
+  if (mprod) {
+    mprod.available = Math.max(0, Number(mprod.available || 0) - qty);
+    if (Array.isArray(mprod.stock))
+      deliveredItems = mprod.stock.splice(0, qty).map(String);
+    await env.DB.prepare(
+      "INSERT INTO meta (key, value) VALUES ('manual_products', ?) " +
+      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(JSON.stringify(manual)).run();
+  }
   const orderId = "DH" + Date.now().toString(36).toUpperCase() +
     Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
   await env.DB.prepare(
     "INSERT INTO orders (id, uid, product_id, product_name, price, qty, delivered, status, created_at) " +
-    "VALUES (?, ?, ?, ?, ?, ?, '', 'manual', ?)")
-    .bind(orderId, uid, productId, name, price, qty, nowSec()).run();
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(orderId, uid, productId, name, price, qty,
+          deliveredItems.join("\n"),
+          deliveredItems.length ? "delivered" : "manual", nowSec()).run();
   const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
     .bind(orderId).first();
-  return json({ ok: true, order, balance });
+  return json({ ok: true, order, balance, delivered: deliveredItems,
+                guide: mprod ? (mprod.guide || "") : "" });
 }
 
 /* ---------- Admin ---------- */
