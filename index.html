@@ -433,6 +433,23 @@
   .chip .brandLogo{border-radius:8px;box-shadow:none}
   .card{transition:transform .15s ease,box-shadow .15s ease}
   .card:active{transform:scale(.985)}
+
+  @keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-1deg)}
+    50%{transform:translateY(-3px) rotate(1.5deg)}}
+  @keyframes logoShine{0%{transform:translateX(-130%) skewX(-18deg)}
+    60%,100%{transform:translateX(230%) skewX(-18deg)}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}
+    to{opacity:1;transform:none}}
+  .brandLogo{position:relative;overflow:hidden;
+    animation:logoFloat 3.2s ease-in-out infinite}
+  .brandLogo::after{content:"";position:absolute;top:0;bottom:0;width:45%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+    animation:logoShine 3.8s ease-in-out infinite}
+  .chip .brandLogo{animation:none}
+  .chip .brandLogo::after{display:none}
+  .card{animation:cardIn .35s ease both}
+  @media (prefers-reduced-motion:reduce){
+    .brandLogo,.brandLogo::after,.card{animation:none}}
   nav>div:active{transform:scale(.94)} nav .ic{margin:0} nav .ic svg{width:22px;height:22px}
   nav .on{background:#dcfce7;color:#14532d;font-weight:900}
   .pageHead h2{font-size:22px}.backBtn{width:44px;height:44px;flex-basis:44px}
@@ -464,6 +481,63 @@
   @media(max-width:359px){.aSug{grid-template-columns:1fr}.aGreet h2{font-size:23px}}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* ===== L&#7899;p giao di&#7879;n cao c&#7845;p 2026-12-20 ===== */
+  body{background:
+    radial-gradient(600px 300px at 110% -60px,#bbf7d066,transparent 60%),
+    radial-gradient(520px 280px at -80px 180px,#bae6fd59,transparent 60%),
+    radial-gradient(460px 260px at 105% 720px,#ddd6fe4d,transparent 60%),
+    linear-gradient(180deg,#fbfdfc,#f4f8f6)}
+  .banner{position:relative;overflow:hidden;border-radius:26px;
+    background:linear-gradient(115deg,#052e22,#047857 38%,#059669 58%,#0284c7);
+    background-size:180% 180%;animation:bannerFlow 9s ease-in-out infinite;
+    box-shadow:0 18px 38px #04785740}
+  @keyframes bannerFlow{0%,100%{background-position:0% 40%}
+    50%{background-position:100% 60%}}
+  .banner::before,.banner::after{content:"";position:absolute;border-radius:50%;
+    background:radial-gradient(circle,#ffffff38,transparent 65%)}
+  .banner::before{width:190px;height:190px;right:-55px;top:-75px}
+  .banner::after{width:130px;height:130px;right:55px;bottom:-75px}
+  .banner>*{position:relative;z-index:1}
+  .banner h2{font-size:24px}
+  .wallet{background:#ffffffd9;backdrop-filter:blur(10px);border-radius:16px;
+    box-shadow:0 8px 22px #0f172a12}
+  .qa,.pr,.card,.svc,.codeCard{border:1px solid #e8efec;border-radius:20px;
+    background:linear-gradient(180deg,#ffffff,#fbfdfc);
+    box-shadow:0 10px 26px #0f172a0d}
+  .qa{transition:transform .15s ease}
+  .qa:active{transform:scale(.95)}
+  .search{border-radius:16px;background:#ffffffd9;backdrop-filter:blur(8px);
+    box-shadow:0 8px 22px #0f172a0a;border:1px solid #e8efec}
+  .search:focus{border-color:#34d399;box-shadow:0 0 0 4px #34d39926}
+  .chip{border-radius:999px;background:#ffffffd9;backdrop-filter:blur(8px);
+    border:1px solid #e8efec;box-shadow:0 6px 16px #0f172a0a;
+    transition:transform .15s ease}
+  .chip:active{transform:scale(.96)}
+  .chip.on{background:linear-gradient(120deg,#059669,#0284c7);color:#fff;
+    border-color:transparent;box-shadow:0 10px 22px #05966945}
+  .sec{font-size:18px;display:flex;align-items:center;gap:8px}
+  .sec::before{content:"";width:5px;height:19px;border-radius:99px;
+    background:linear-gradient(180deg,#34d399,#0284c7)}
+  .card{padding:16px}
+  .card h3{font-size:14.5px}
+  .price{font-size:17px;background:linear-gradient(90deg,#059669,#0284c7);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .stock{color:#059669;font-weight:600}
+  .buy{background:linear-gradient(120deg,#059669,#0284c7);border-radius:17px;
+    box-shadow:0 14px 28px #05966940}
+  .buy:active{transform:scale(.985)}
+  .sheet .box{border-radius:30px 30px 0 0}
+  .sheet.open .box{animation:sheetUp .32s cubic-bezier(.2,.9,.25,1) both}
+  @keyframes sheetUp{from{transform:translateY(46px);opacity:.4}
+    to{transform:none;opacity:1}}
+  nav{background:#ffffffe6;backdrop-filter:blur(18px) saturate(1.5);
+    border-radius:24px;box-shadow:0 18px 40px #0f172a1f}
+  nav .on{color:#059669}
+  .tab.on{background:linear-gradient(120deg,#059669,#0284c7);color:#fff;
+    border-color:transparent}
+  @media (prefers-reduced-motion:reduce){.banner{animation:none}
+    .sheet.open .box{animation:none}}
 </style>
 </head>
 <body>
@@ -737,8 +811,8 @@ function render(){
     (cat === "all" || p.cat === cat) && p.name.toLowerCase().includes(q));
   const cardsEl = document.getElementById("cards");
   cardsEl.classList.toggle("single", list.length === 1);
-  cardsEl.innerHTML = list.length ? list.map(p => `
-    <div class="card${p.available > 0 ? "" : " out"}" onclick="openSheet('${p.id}')">
+  cardsEl.innerHTML = list.length ? list.map((p, i) => `
+    <div class="card${p.available > 0 ? "" : " out"}" style="animation-delay:${Math.min(i,12)*45}ms" onclick="openSheet('${p.id}')">
       ${brandLogo(p.cat, 52)}
       <div class="grow"><h3>${p.name}</h3>
       ${p.available > 0
