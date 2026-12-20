@@ -505,9 +505,13 @@ async function handleRentalCheck(env, body) {
       "UPDATE rentals SET status = 'expired', refunded = 1 " +
       "WHERE id = ? AND status = 'waiting' AND refunded = 0").bind(id).run();
     let balance = await vndBalance(env.DB, auth.user.uid);
-    if (claim.meta && claim.meta.changes > 0)
+    if (claim.meta && claim.meta.changes > 0) {
       balance = await changeVnd(env.DB, auth.user.uid, rental.paid, "rent_refund",
                                 "Hoàn tiền không có mã " + rental.service);
+      await notifyAdmin(env, "↩️ Đã hoàn tiền khách thuê số trong app: ID " + auth.user.uid +
+        " thuê " + rental.service + " số " + (rental.phone || "") +
+        " không có mã, hoàn " + rental.paid + "đ vào ví khách.");
+    }
     rental = await env.DB.prepare("SELECT * FROM rentals WHERE id = ?")
       .bind(id).first();
     return json({ rental, balance });
