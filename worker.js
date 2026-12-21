@@ -123,7 +123,9 @@ async function ensureUser(db, uid, name, env) {
       "VALUES (?, ?, 'welcome', ?, ?, ?)")
       .bind(uid, WELCOME_TOKENS, "Token chào mừng", WELCOME_TOKENS, nowSec()).run();
     if (env && String(uid) !== "9178696952")
-      await notifyAdmin(env, "👤 Có khách mới vào app! ID " + uid + (name ? " (" + name + ")" : "") + ".");
+      await notifyAdmin(env, "👤 Có khách mới " +
+        (String(uid).startsWith("discord:") ? "Discord" : "vào app") +
+        "! ID " + uid + (name ? " (" + name + ")" : "") + ".");
   } else if (name) {
     await db.prepare("UPDATE users SET name = ? WHERE uid = ?")
       .bind(name, uid).run();
@@ -137,8 +139,19 @@ async function addTx(db, uid, amount, kind, reason, balanceAfter) {
     "VALUES (?, ?, ?, ?, ?, ?)")
     .bind(uid, amount, kind, String(reason || "").slice(0, 200), balanceAfter, nowSec()).run();
 }
-async function authUser(env, body) {
-  if (!env.DB || !env.BOT_TOKEN) return { error: "wallet_not_configured", status: 501 };
+async function authUser(env, body, request) {
+  if (!env.DB) return { error: "wallet_not_configured", status: 501 };
+  // Bot Discord chạy trên máy chủ shop gọi bằng ADMIN_SECRET; uid tách
+  // hẳn khỏi Telegram bằng tiền tố discord: để ví không lẫn nhau.
+  if (request && isAdmin(request, env) && body && body.platform === "discord") {
+    const discordId = String(body.discord_id || "").trim();
+    if (!/^\d{5,25}$/.test(discordId))
+      return { error: "bad_discord_id", status: 400 };
+    const user = await ensureUser(env.DB, "discord:" + discordId,
+      String(body.name || "").slice(0, 80), env);
+    return { user };
+  }
+  if (!env.BOT_TOKEN) return { error: "wallet_not_configured", status: 501 };
   const u = await verifyInitData(body && body.initData, env.BOT_TOKEN);
   if (!u) return { error: "invalid_init_data", status: 401 };
   const user = await ensureUser(env.DB, u.uid, u.name, env);
@@ -181,8 +194,9 @@ async function handleChat(request, env, body) {
   let walletUser = null;
   const inputChars = prompt.length + system.length +
     history.reduce((s, h) => s + String(h.text || "").length, 0);
-  if (body.initData && env.DB && env.BOT_TOKEN) {
-    const auth = await authUser(env, body);
+  if ((body.initData || body.platform === "discord") && env.DB &&
+      (env.BOT_TOKEN || isAdmin(request, env))) {
+    const auth = await authUser(env, body, request);
     if (auth.error) return json({ error: auth.error }, auth.status);
     walletUser = auth.user;
     const estimate = (Math.ceil(inputChars / 4) + maxTokens) * tokenMult;
@@ -246,8 +260,8 @@ async function handleChat(request, env, body) {
 }
 
 /* ---------- Ví + gift code ---------- */
-async function handleWallet(env, body) {
-  const auth = await authUser(env, body);
+async function handleWallet(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   const txs = await env.DB.prepare(
     "SELECT amount, kind, reason, balance_after, created_at FROM transactions " +
@@ -256,8 +270,8 @@ async function handleWallet(env, body) {
                 balance: auth.user.balance, total_used: auth.user.total_used,
                 transactions: txs.results || [] });
 }
-async function handleGiftRedeem(env, body) {
-  const auth = await authUser(env, body);
+async function handleGiftRedeem(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   const code = String(body.code || "").trim().toUpperCase();
   if (!code) return json({ error: "gift_empty" }, 400);
@@ -431,8 +445,8 @@ async function fetchServices(env) {
   servicesCache = { ts: Date.now(), list };
   return list;
 }
-async function handleServices(env, body) {
-  const auth = await authUser(env, body);
+async function handleServices(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   if (!env.HUPSMS_KEY && !env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
   const list = await fetchServices(env).catch(() => null);
@@ -441,7 +455,8 @@ async function handleServices(env, body) {
   const q = String(body.q || "").trim().toLowerCase();
   const out = (q ? list.filter(x => x.name.toLowerCase().includes(q)) : list)
     .slice(0, 50)
-    .map(x => ({ ...x, price: sellPrice(pricing, x.cost, x.id) }));
+    .map(x => ({ id: x.id, name: x.name,
+                   price: sellPrice(pricing, x.cost, x.id) }));
   return json({ services: out, markup_percent: pricing.markup_percent,
                 flash_sale: pricing.flash_sale,
                 balance: await vndBalance(env.DB, auth.user.uid) });
@@ -454,8 +469,8 @@ async function notifyAdmin(env, text) {
       body: JSON.stringify({ chat_id: 9178696952, text }) });
   } catch {}
 }
-async function handleRent(env, body) {
-  const auth = await authUser(env, body);
+async function handleRent(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   if (!env.HUPSMS_KEY && !env.VIOTP_KEY) return json({ error: "viotp_not_configured" }, 501);
   const serviceId = Math.trunc(Number(body.service_id) || 0);
@@ -499,11 +514,12 @@ async function handleRent(env, body) {
           svc.price, nowSec()).run();
   const rental = await env.DB.prepare("SELECT * FROM rentals WHERE id = ?")
     .bind(ins.meta.last_row_id).first();
-  await notifyAdmin(env, "🛎️ Khách thuê số trong app: ID " + uid + " thuê " + svc.name + " — " + svc.price + "đ, số " + (r.data.phoneLocal || r.data.phone || "") + ".");
+  await notifyAdmin(env, "🛎️ Khách thuê số " +
+    (uid.startsWith("discord:") ? "Discord" : "trong app") + ": ID " + uid + " thuê " + svc.name + " — " + svc.price + "đ, số " + (r.data.phoneLocal || r.data.phone || "") + ".");
   return json({ ok: true, rental, balance: held });
 }
-async function handleRentals(env, body) {
-  const auth = await authUser(env, body);
+async function handleRentals(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   await ensureTables(env.DB);
   const rows = await env.DB.prepare(
@@ -511,8 +527,8 @@ async function handleRentals(env, body) {
     .bind(auth.user.uid).all();
   return json({ rentals: rows.results || [] });
 }
-async function handleRentalCheck(env, body) {
-  const auth = await authUser(env, body);
+async function handleRentalCheck(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   await ensureTables(env.DB);
   const id = Math.trunc(Number(body.id) || 0);
@@ -560,7 +576,9 @@ async function handleRentalCheck(env, body) {
     if (claim.meta && claim.meta.changes > 0) {
       balance = await changeVnd(env.DB, auth.user.uid, rental.paid, "rent_refund",
                                 "Hoàn tiền không có mã " + rental.service);
-      await notifyAdmin(env, "↩️ Đã hoàn tiền khách thuê số trong app: ID " + auth.user.uid +
+      await notifyAdmin(env, "↩️ Đã hoàn tiền khách thuê số " +
+        (auth.user.uid.startsWith("discord:") ? "Discord" : "trong app") +
+        ": ID " + auth.user.uid +
         " thuê " + rental.service + " số " + (rental.phone || "") +
         " không có mã, hoàn " + rental.paid + "đ vào ví khách.");
     }
@@ -570,8 +588,8 @@ async function handleRentalCheck(env, body) {
   }
   return json({ rental, balance: await vndBalance(env.DB, auth.user.uid) });
 }
-async function handleVnd(env, body) {
-  const auth = await authUser(env, body);
+async function handleVnd(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   const balance = await vndBalance(env.DB, auth.user.uid);
   const txs = await env.DB.prepare(
@@ -579,8 +597,8 @@ async function handleVnd(env, body) {
     "WHERE uid = ? ORDER BY id DESC LIMIT 20").bind(auth.user.uid).all();
   return json({ uid: auth.user.uid, balance, transactions: txs.results || [] });
 }
-async function handleTopupCheck(env, body) {
-  const auth = await authUser(env, body);
+async function handleTopupCheck(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   if (!env.SEPAY_TOKEN) return json({ error: "sepay_not_configured" }, 501);
   await ensureTables(env.DB);
@@ -610,12 +628,14 @@ async function handleTopupCheck(env, body) {
     const content = String(tx.transaction_content || tx.content || "")
       .replace(/ /g, "").toUpperCase();
     const amount = Math.trunc(Number(tx.amount_in || tx.amount || 0));
-    const m = content.match(/NAP(\d{5,})/);
+    const m = content.match(/NAP(DC)?(\d{5,})/);
     if (m && amount > 0) {
-      await ensureVnd(env.DB, m[1]);
-      await changeVnd(env.DB, m[1], amount, "topup", "Nạp tiền tự động SePay");
-      await notifyAdmin(env, "🏦 Khách " + m[1] + " nạp " + amount + "đ qua SePay trong app.");
-      if (m[1] === auth.user.uid) credited += amount;
+      const topupUid = m[1] ? "discord:" + m[2] : m[2];
+      await ensureVnd(env.DB, topupUid);
+      await changeVnd(env.DB, topupUid, amount, "topup", "Nạp tiền tự động SePay");
+      await notifyAdmin(env, "🏦 Khách " + topupUid + " nạp " + amount +
+        "đ qua SePay" + (m[1] ? " Discord." : " trong app."));
+      if (topupUid === auth.user.uid) credited += amount;
     }
   }
   if (firstRun)
@@ -625,8 +645,8 @@ async function handleTopupCheck(env, body) {
                 balance: await vndBalance(env.DB, auth.user.uid) });
 }
 let shopeeCache = { ts: 0, data: null };
-async function handleShopee(env, body) {
-  const auth = await authUser(env, body);
+async function handleShopee(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   if (shopeeCache.data && Date.now() - shopeeCache.ts < 60000)
     return json(shopeeCache.data);
@@ -815,8 +835,8 @@ async function handleProducts(env, body) {
   return json({ ok: true, categories: cats,
                 products: [...manualPub, ...products] });
 }
-async function handleBuy(env, body) {
-  const auth = await authUser(env, body);
+async function handleBuy(env, body, request) {
+  const auth = await authUser(env, body, request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   // price = tổng tiền của đơn (app đã tính số lượng + mã giảm giá).
   // Giá tĩnh từ app như đã ghi trong WORKER_SETUP.md.
@@ -870,7 +890,8 @@ async function handleBuy(env, body) {
             items.join("\n"), "delivered", nowSec()).run();
     const order2 = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
       .bind(oid).first();
-    await notifyAdmin(env, "🛎️ Đơn mới trong app " + oid + ": ID " + uid + " mua " + prod.name + " — " + total + "đ.");
+    await notifyAdmin(env, "🛎️ Đơn mới " +
+      (uid.startsWith("discord:") ? "Discord" : "trong app") + " " + oid + ": ID " + uid + " mua " + prod.name + " — " + total + "đ.");
     return json({ ok: true, order: order2, balance: bal2, delivered: items });
   }
   if (productId.startsWith("ccgr_")) {
@@ -926,42 +947,46 @@ async function handleBuy(env, body) {
             nowSec()).run();
     const order2 = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
       .bind(oid).first();
-    await notifyAdmin(env, "🛎️ Đơn mới trong app " + oid + ": ID " + uid + " mua " + prod.name + " — " + total + "đ.");
+    await notifyAdmin(env, "🛎️ Đơn mới " +
+      (uid.startsWith("discord:") ? "Discord" : "trong app") + " " + oid + ": ID " + uid + " mua " + prod.name + " — " + total + "đ.");
     return json({ ok: true, order: order2, balance: bal2, delivered: items });
   }
   // Hàng thủ công: trừ kho thật, giao tk/mk từ kho.
   const manual = await manualProducts(env);
   const mprod = (manual.products || []).find(p => p.id === productId);
   let deliveredItems = [];
-  if (mprod) {
-    if (Number(mprod.available || 0) < qty)
-      return json({ error: "out_of_stock" }, 409);
-  }
+  if (!mprod) return json({ error: "product_not_found" }, 404);
+  if (Number(mprod.available || 0) < qty)
+    return json({ error: "out_of_stock" }, 409);
+  let expected = Math.trunc(Number(mprod.price) || 0) * qty;
+  if (body.promo) expected -= Math.min(15000, Math.round(expected * 0.10));
+  if (price !== expected)
+    return json({ error: "price_changed", price: expected }, 409);
   const balance = await changeVnd(env.DB, uid, -price, "buy",
-                                  "Mua " + (name || productId) + " x" + qty);
+                                  "Mua " + mprod.name + " x" + qty);
   if (balance === null)
     return json({ error: "insufficient_vnd",
                   balance: await vndBalance(env.DB, uid), price }, 402);
-  if (mprod) {
-    mprod.available = Math.max(0, Number(mprod.available || 0) - qty);
-    if (Array.isArray(mprod.stock))
-      deliveredItems = mprod.stock.splice(0, qty).map(String);
-    await env.DB.prepare(
-      "INSERT INTO meta (key, value) VALUES ('manual_products', ?) " +
-      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-      .bind(JSON.stringify(manual)).run();
-  }
+  mprod.available = Math.max(0, Number(mprod.available || 0) - qty);
+  if (Array.isArray(mprod.stock))
+    deliveredItems = mprod.stock.splice(0, qty).map(String);
+  await env.DB.prepare(
+    "INSERT INTO meta (key, value) VALUES ('manual_products', ?) " +
+    "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind(JSON.stringify(manual)).run();
   const orderId = "DH" + Date.now().toString(36).toUpperCase() +
     Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
   await env.DB.prepare(
     "INSERT INTO orders (id, uid, product_id, product_name, price, qty, delivered, status, created_at) " +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(orderId, uid, productId, name, price, qty,
+    .bind(orderId, uid, productId, mprod.name, price, qty,
           deliveredItems.join("\n"),
           deliveredItems.length ? "delivered" : "manual", nowSec()).run();
   const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?")
     .bind(orderId).first();
-  await notifyAdmin(env, "🛎️ Đơn mới trong app " + orderId + ": ID " + uid + " mua " + name + " — " + price + "đ.");
+  await notifyAdmin(env, "🛎️ Đơn mới " +
+    (uid.startsWith("discord:") ? "Discord" : "trong app") + " " + orderId +
+    ": ID " + uid + " mua " + mprod.name + " — " + price + "đ.");
   return json({ ok: true, order, balance, delivered: deliveredItems,
                 guide: mprod ? (mprod.guide || "") : "" });
 }
@@ -1155,6 +1180,33 @@ async function handleAdmin(request, env, body, path) {
     return json({ ok: true, code, amount, max_uses: maxUses,
                   expires_at: days ? nowSec() + days * 86400 : 0 });
   }
+  if (path === "/admin/discord/config") {
+    const cfg = { bank: String(body.bank || "").slice(0, 40),
+                  acc: String(body.acc || "").slice(0, 40),
+                  name: String(body.name || "").slice(0, 100) };
+    if (!cfg.bank || !cfg.acc) return json({ error: "bad_bank_config" }, 400);
+    await env.DB.prepare(
+      "INSERT INTO meta (key, value) VALUES ('discord_bank_config', ?) " +
+      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(JSON.stringify(cfg)).run();
+    return json({ ok: true, bank: cfg.bank });
+  }
+  if (path === "/admin/discord/register") {
+    if (!env.DISCORD_BOT_TOKEN)
+      return json({ error: "discord_token_not_configured" }, 501);
+    const token = String(env.DISCORD_BOT_TOKEN).replace(/^Bot\s+/i, "");
+    const res = await fetch(
+      "https://discord.com/api/v10/applications/" + DISCORD_APP_ID + "/commands",
+      { method: "PUT",
+        headers: { "Content-Type": "application/json",
+                   "Authorization": "Bot " + token,
+                   "User-Agent": "DiscordBot (https://rhjllp.github.io/thueso-miniapp/, 1.0)" },
+        body: JSON.stringify(DISCORD_COMMANDS) });
+    const data = await res.json().catch(() => ({}));
+    return json({ ok: res.ok, status: res.status,
+                  commands: Array.isArray(data) ? data.map(c => c.name) : [],
+                  error: res.ok ? undefined : data }, res.ok ? 200 : 502);
+  }
   if (path === "/admin/ccgr") {
     // Proxy Công Cụ Giá Rẻ: bot gọi qua Worker vì API bắt gửi cặp
     // X-API-Key + X-API-Secret cùng lúc. Secret CCGR_KEY/CCGR_SECRET.
@@ -1193,25 +1245,644 @@ async function handleAdmin(request, env, body, path) {
   return json({ error: "not_found" }, 404);
 }
 
+/* ---------- Discord HTTP Interactions: full shop trên Worker ---------- */
+const DISCORD_APP_ID = "1584516337558884384";
+const DISCORD_PUBLIC_KEY =
+  "614f10dda5525e89b10e0cbde454fd81bfe4561a42ffcb4651fbd55893663c0b";
+const DISCORD_COMMANDS = [
+  { name: "menu", description: "Mở menu Tmmo Thuê Số" },
+  { name: "shop", description: "Mua gói AI", options: [
+    { name: "tu_khoa", description: "Tìm gói AI", type: 3, required: false }] },
+  { name: "thueso", description: "Thuê số nhận mã OTP", options: [
+    { name: "dich_vu", description: "Tên dịch vụ, ví dụ Shopee", type: 3, required: false }] },
+  { name: "lich-su", description: "Lịch sử thuê số" },
+  { name: "vi", description: "Xem ví tiền và Token ASTRAL" },
+  { name: "nap", description: "Nạp tiền vào ví bằng QR", options: [
+    { name: "so_tien", description: "Số tiền nạp (VNĐ)", type: 4, required: false,
+      min_value: 1000, max_value: 100000000 }] },
+  { name: "ma-shopee", description: "Mã Shopee giảm giá đơn 0đ" },
+  { name: "ai", description: "Chat AI ASTRAL", options: [
+    { name: "cau_hoi", description: "Câu hỏi cho AI", type: 3, required: false },
+    { name: "mo_hinh", description: "Mô hình AI", type: 3, required: false, choices: [
+      { name: "Claude Opus 5.5", value: "claude" },
+      { name: "GPT-6.3 Astra", value: "gpt" },
+      { name: "DeepSeek", value: "deepseek" }] }] },
+  { name: "ai-xoa", description: "Xóa ngữ cảnh Chat AI" },
+  { name: "id", description: "Xem Discord ID của bạn" },
+  { name: "hotro", description: "Hỗ trợ Tmmo Thuê Số" },
+].map(c => ({ ...c, type: 1, integration_types: [0, 1], contexts: [0, 1, 2] }));
+
+const dcMoney = n => Number(n || 0).toLocaleString("vi-VN") + "đ";
+const dcCut = (s, n) => String(s || "").slice(0, n);
+const dcEmbed = (title, description, color = 0x5865f2, fields, image) => ({
+  title: dcCut(title, 256), description: dcCut(description, 4000), color,
+  ...(fields && fields.length ? { fields: fields.slice(0, 25) } : {}),
+  ...(image ? { image: { url: image } } : {}),
+  footer: { text: "Tmmo Thuê Số • Shop AI • Thuê số OTP" },
+});
+const dcBtn = (id, label, style = 2, emoji) => ({
+  type: 2, custom_id: dcCut(id, 100), label: dcCut(label, 80), style,
+  ...(emoji ? { emoji: { name: emoji } } : {}) });
+const dcRow = (...components) => ({ type: 1, components: components.slice(0, 5) });
+const dcSelect = (id, placeholder, options) => dcRow({
+  type: 3, custom_id: dcCut(id, 100), placeholder: dcCut(placeholder, 150),
+  min_values: 1, max_values: 1,
+  options: options.slice(0, 25).map(o => ({
+    label: dcCut(o.label, 100), value: dcCut(o.value, 100),
+    ...(o.description ? { description: dcCut(o.description, 100) } : {}),
+    ...(o.emoji ? { emoji: { name: o.emoji } } : {}) })) });
+const dcMsg = data => ({ type: 4, data: { flags: 64, ...data } });
+const dcUpdate = data => ({ type: 7, data });
+const dcModal = (id, title, label, placeholder, style = 1, required = true) => ({
+  type: 9, data: { custom_id: id, title: dcCut(title, 45), components: [dcRow({
+    type: 4, custom_id: "value", label: dcCut(label, 45), style,
+    placeholder: dcCut(placeholder, 100), required,
+    min_length: required ? 1 : 0, max_length: style === 2 ? 4000 : 200 })] } });
+const dcUser = interaction =>
+  (interaction.member && interaction.member.user) || interaction.user || {};
+const dcName = user => user.global_name || user.username || "Khách Discord";
+const dcOptions = interaction => Object.fromEntries(
+  ((interaction.data && interaction.data.options) || []).map(o => [o.name, o.value]));
+const dcB64 = s => btoa(unescape(encodeURIComponent(String(s || ""))))
+  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const dcUnb64 = s => {
+  try {
+    s = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    return decodeURIComponent(escape(atob(s)));
+  } catch { return ""; }
+};
+function dcBaseBody(interaction) {
+  const user = dcUser(interaction);
+  return { platform: "discord", discord_id: String(user.id || ""),
+           name: dcName(user) };
+}
+async function dcCall(env, handler, interaction, extra = {}) {
+  const request = new Request("https://discord.internal/", {
+    method: "POST", headers: { "X-Admin-Secret": env.ADMIN_SECRET || "" } });
+  const body = { ...dcBaseBody(interaction), ...extra };
+  const res = handler === handleChat
+    ? await handler(request, env, body)
+    : await handler(env, body, request);
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+async function dcEditOriginal(interaction, data) {
+  await fetch("https://discord.com/api/v10/webhooks/" + DISCORD_APP_ID + "/" +
+    encodeURIComponent(interaction.token) + "/messages/@original", {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: "", embeds: [], components: [], ...data }) })
+    .catch(() => {});
+}
+function dcDefer(ctx, interaction, work, update = false) {
+  const run = (async () => {
+    let data;
+    try { data = await work(); }
+    catch {
+      data = { embeds: [dcEmbed("⚠️ Có lỗi xảy ra",
+        "Shop chưa xử lý được yêu cầu này. Bạn thử lại sau ít phút nhé.", 0xed4245)],
+        components: [dcRow(dcBtn("dc:menu", "Về menu", 1, "🏠"))] };
+    }
+    await dcEditOriginal(interaction, data);
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(run);
+  return update ? { type: 6 } : { type: 5, data: { flags: 64 } };
+}
+function dcMenuData() {
+  return { embeds: [dcEmbed("🛍️ Tmmo Thuê Số",
+    "Chào bạn đến với shop!\n\n" +
+    "🤖 **Shop AI** — ChatGPT, Claude, Gemini, CapCut, Canva...\n" +
+    "📱 **Thuê số OTP** — nhận mã trong 5 phút, không có mã hoàn 100%\n" +
+    "🎟️ **Mã Shopee** — mã giảm giá đơn 0đ cập nhật liên tục\n" +
+    "✨ **Chat AI ASTRAL** — Claude, GPT và DeepSeek\n\n" +
+    "Ví Discord tách riêng theo tài khoản Discord của bạn.", 0x00b0f4)],
+    components: [
+      dcRow(dcBtn("dc:shop", "Shop AI", 1, "🤖"),
+            dcBtn("dc:rent", "Thuê số", 3, "📱")),
+      dcRow(dcBtn("dc:wallet", "Ví / Nạp tiền", 2, "💳"),
+            dcBtn("dc:shopee:new", "Mã Shopee", 2, "🎟️")),
+      dcRow(dcBtn("dc:ai", "Chat AI", 1, "✨"),
+            dcBtn("dc:support", "Hỗ trợ", 2, "🆘"))] };
+}
+async function dcProducts(env) {
+  const res = await handleProducts(env, {});
+  return res.json().catch(() => ({ products: [], categories: [] }));
+}
+async function dcShopData(env, cat = "all", page = 0, query = "") {
+  const data = await dcProducts(env);
+  const products = data.products || [];
+  const cats = data.categories || [];
+  const counts = {};
+  for (const p of products) counts[p.cat] = (counts[p.cat] || 0) + 1;
+  let list = products.filter(p =>
+    (cat === "all" || p.cat === cat) &&
+    (!query || String(p.name).toLowerCase().includes(query.toLowerCase())));
+  list.sort((a, b) => Number(a.price) - Number(b.price));
+  const pages = Math.max(1, Math.ceil(list.length / 10));
+  page = Math.max(0, Math.min(page, pages - 1));
+  const shown = list.slice(page * 10, page * 10 + 10);
+  const catName = cat === "all" ? "Tất cả gói AI"
+    : ((cats.find(c => c.id === cat) || {}).name || cat);
+  const lines = shown.length ? shown.map((p, i) =>
+    `**${page * 10 + i + 1}. ${dcCut(p.name, 90)}**\n` +
+    `💰 ${dcMoney(p.price)}${Number(p.available) > 0 ? "" : " • ❌ HẾT HÀNG"}`)
+    .join("\n\n") : "Chưa có gói phù hợp.";
+  const q = dcB64(query);
+  const components = [
+    dcSelect("dc:shopcat:" + q, "Chọn danh mục AI", [
+      { label: `Tất cả (${products.length})`, value: "all", emoji: "🛍️" },
+      ...cats.filter(c => counts[c.id]).map(c => ({
+        label: `${c.name} (${counts[c.id]})`, value: c.id }))])];
+  if (shown.length)
+    components.push(dcSelect("dc:product", "Chọn gói để mua", shown.map(p => ({
+      label: dcCut(p.name, 100), value: p.id,
+      description: dcMoney(p.price) +
+        (Number(p.available) > 0 ? "" : " • Hết hàng") }))));
+  components.push(dcRow(
+    dcBtn(`dc:shop:${cat}:${page - 1}:${q}`, "Trang trước", 2, "⬅️"),
+    dcBtn("dc:shopsearch", "Tìm gói", 1, "🔎"),
+    dcBtn(`dc:shop:${cat}:${page + 1}:${q}`, "Trang sau", 2, "➡️"),
+    dcBtn("dc:menu", "Menu", 2, "🏠")));
+  return { embeds: [dcEmbed(`🤖 ${catName}`,
+    (query ? `Kết quả tìm “${dcCut(query, 80)}” • ` : "") +
+    `${list.length} gói • Trang ${page + 1}/${pages}\n\n${lines}`, 0x00b0f4)],
+    components };
+}
+function dcPromoTotal(price, qty, promo) {
+  let total = Number(price) * qty;
+  if (promo) total -= Math.min(15000, Math.round(total * 0.10));
+  return total;
+}
+async function dcProductData(env, productId, qty = 1, promo = false) {
+  const data = await dcProducts(env);
+  const p = (data.products || []).find(x => x.id === productId);
+  if (!p) return { embeds: [dcEmbed("❌ Không tìm thấy gói",
+    "Gói này vừa hết hoặc đã bị gỡ. Bạn chọn gói khác nhé.", 0xed4245)],
+    components: [dcRow(dcBtn("dc:shop", "Về Shop AI", 1, "🤖"))] };
+  qty = Math.max(1, Math.min(10, qty));
+  const total = dcPromoTotal(p.price, qty, promo);
+  const out = Number(p.available) < qty;
+  return { embeds: [dcEmbed("🤖 " + dcCut(p.name, 200),
+    `${dcCut(p.desc || "Giao hàng tự động ngay sau khi thanh toán.", 1000)}\n\n` +
+    `💰 Giá: **${dcMoney(p.price)}**\n🔢 Số lượng: **${qty}**\n` +
+    `🎁 Mã CHAO10: **${promo ? "Đang bật, giảm 10% tối đa 15.000đ" : "Chưa bật"}**\n` +
+    `🧾 Tổng thanh toán: **${dcMoney(total)}**` +
+    (out ? "\n\n❌ **HẾT HÀNG**" : ""), out ? 0xed4245 : 0x57f287)],
+    components: [
+      dcRow(dcBtn(`dc:prod:${p.id}:${Math.max(1, qty - 1)}:${promo ? 1 : 0}`, "−", 2),
+            dcBtn(`dc:prod:${p.id}:${Math.min(10, qty + 1)}:${promo ? 1 : 0}`, "+", 2),
+            dcBtn(`dc:prod:${p.id}:${qty}:${promo ? 0 : 1}`,
+                  promo ? "Tắt CHAO10" : "Bật CHAO10", promo ? 3 : 2, "🎁")),
+      dcRow(dcBtn(`dc:buy:${p.id}:${qty}:${promo ? 1 : 0}`,
+                  out ? "Hết hàng" : `Mua ngay ${dcMoney(total)}`, 3, "🛒"),
+            dcBtn("dc:shop", "Chọn gói khác", 2, "🤖"))] };
+}
+async function dcBuyData(env, interaction, productId, qty, promo) {
+  const data = await dcProducts(env);
+  const p = (data.products || []).find(x => x.id === productId);
+  if (!p) return dcProductData(env, productId, qty, promo);
+  const total = dcPromoTotal(p.price, qty, promo);
+  const { data: result } = await dcCall(env, handleBuy, interaction, {
+    product_id: productId, name: p.name, price: total, qty, promo });
+  if (!result.ok) {
+    const text = result.error === "insufficient_vnd"
+      ? `Ví còn **${dcMoney(result.balance)}**, cần **${dcMoney(result.price || total)}**.`
+      : result.error === "out_of_stock" ? "Gói vừa hết hàng."
+      : "Đơn chưa giao được, tiền đã được hoàn nếu đã trừ.";
+    return { embeds: [dcEmbed("⚠️ Chưa mua được", text, 0xed4245)],
+      components: [dcRow(dcBtn("dc:wallet", "Nạp tiền", 3, "💳"),
+                         dcBtn("dc:shop", "Về Shop AI", 1, "🤖"))] };
+  }
+  const delivered = (result.delivered || []).join("\n");
+  return { embeds: [dcEmbed("✅ Mua hàng thành công",
+    `🧾 Mã đơn: **${result.order?.id || ""}**\n🤖 ${dcCut(p.name, 150)} x${qty}\n` +
+    `💰 Đã thanh toán: **${dcMoney(total)}**\n💳 Ví còn: **${dcMoney(result.balance)}**\n\n` +
+    (delivered ? "📦 **Thông tin giao hàng:**\n```\n" + dcCut(delivered, 2500) + "\n```"
+               : "📦 Admin sẽ giao hàng thủ công cho bạn sớm nhất.") +
+    (result.guide ? "\n\n📖 " + dcCut(result.guide, 800) : ""), 0x57f287)],
+    components: [dcRow(dcBtn("dc:shop", "Mua thêm", 1, "🤖"),
+                       dcBtn("dc:menu", "Menu", 2, "🏠"))] };
+}
+async function dcRentData(env, interaction, query = "") {
+  const { data } = await dcCall(env, handleServices, interaction, { q: query });
+  const services = data.services || [];
+  const lines = services.slice(0, 15).map((s, i) =>
+    `**${i + 1}. ${dcCut(s.name, 80)}** — ${dcMoney(s.price)}`).join("\n");
+  const components = [];
+  if (services.length)
+    components.push(dcSelect("dc:rentservice", "Chọn dịch vụ thuê số",
+      services.slice(0, 25).map(s => ({ label: dcCut(s.name, 100),
+        value: String(s.id), description: dcMoney(s.price) + " / số" }))));
+  components.push(dcRow(dcBtn("dc:rentsearch", "Tìm dịch vụ", 1, "🔎"),
+                        dcBtn("dc:history", "Lịch sử", 2, "🧾"),
+                        dcBtn("dc:menu", "Menu", 2, "🏠")));
+  return { embeds: [dcEmbed("📱 Thuê số nhận mã OTP",
+    `💳 Ví hiện có: **${dcMoney(data.balance)}**\n` +
+    "⏱️ Chờ mã **5 phút**. Không có mã hoàn **100%** vào ví.\n\n" +
+    (lines || "Chưa tìm thấy dịch vụ phù hợp."), 0x00b0f4)], components };
+}
+async function dcRentConfirmData(env, interaction, serviceId) {
+  const { data } = await dcCall(env, handleServices, interaction, {});
+  const svc = (data.services || []).find(s => String(s.id) === String(serviceId));
+  if (!svc) return dcRentData(env, interaction);
+  return { embeds: [dcEmbed("📱 Xác nhận thuê số",
+    `Dịch vụ: **${dcCut(svc.name, 120)}**\nGiá: **${dcMoney(svc.price)}**\n` +
+    `Ví hiện có: **${dcMoney(data.balance)}**\n\n` +
+    "Số sẽ chờ mã trong **5 phút**. Không có mã, shop hoàn **100%**.", 0xfee75c)],
+    components: [dcRow(dcBtn("dc:rentgo:" + svc.id, "Thuê ngay", 3, "📱"),
+                       dcBtn("dc:rent", "Chọn dịch vụ khác", 2, "⬅️"))] };
+}
+function dcRentalData(rental, balance) {
+  const status = rental.status;
+  const title = status === "done" ? "✅ Đã nhận mã OTP"
+    : status === "expired" ? "↩️ Không có mã, đã hoàn tiền" : "⏳ Đang chờ mã OTP";
+  const desc = `📱 Dịch vụ: **${dcCut(rental.service, 120)}**\n` +
+    `☎️ Số thuê: \`${rental.phone_local || rental.phone || ""}\`\n` +
+    `💰 Đã trả: **${dcMoney(rental.paid)}**\n` +
+    (status === "done" ? `🔑 Mã OTP: **\`${rental.code}\`**\n` : "") +
+    (status === "waiting"
+      ? "Bấm **Kiểm tra mã** sau khi bạn đã yêu cầu gửi OTP. Hết 5 phút không có mã sẽ tự hoàn khi kiểm tra.\n"
+      : "") +
+    (balance !== undefined ? `💳 Ví còn: **${dcMoney(balance)}**` : "");
+  return { embeds: [dcEmbed(title, desc,
+      status === "done" ? 0x57f287 : status === "expired" ? 0xfee75c : 0x00b0f4)],
+    components: [dcRow(
+      ...(status === "waiting"
+        ? [dcBtn("dc:rentcheck:" + rental.id, "Kiểm tra mã", 3, "🔄")] : []),
+      dcBtn("dc:rent", "Thuê số khác", 1, "📱"),
+      dcBtn("dc:history", "Lịch sử", 2, "🧾"))] };
+}
+async function dcHistoryData(env, interaction) {
+  const { data } = await dcCall(env, handleRentals, interaction);
+  const rows = (data.rentals || []).slice(0, 10);
+  const lines = rows.length ? rows.map(r =>
+    `• **${dcCut(r.service, 60)}** — \`${r.phone_local || r.phone || ""}\` — ` +
+    (r.status === "done" ? `mã \`${r.code}\``
+      : r.status === "expired" ? "không mã, đã hoàn" : "đang chờ") +
+    ` — ${dcMoney(r.paid)}`).join("\n") : "Bạn chưa thuê số nào.";
+  const waiting = rows.find(r => r.status === "waiting");
+  return { embeds: [dcEmbed("🧾 Lịch sử thuê số", lines, 0x00b0f4)],
+    components: [dcRow(
+      ...(waiting ? [dcBtn("dc:rentcheck:" + waiting.id, "Kiểm tra mã đang chờ", 3, "🔄")] : []),
+      dcBtn("dc:rent", "Thuê số", 1, "📱"), dcBtn("dc:menu", "Menu", 2, "🏠"))] };
+}
+async function dcWalletData(env, interaction) {
+  const [vnd, wallet] = await Promise.all([
+    dcCall(env, handleVnd, interaction), dcCall(env, handleWallet, interaction)]);
+  const txs = (vnd.data.transactions || []).slice(0, 8).map(t =>
+    `• ${Number(t.amount) >= 0 ? "+" : ""}${dcMoney(t.amount)} — ${dcCut(t.reason, 70)}`)
+    .join("\n");
+  return { embeds: [dcEmbed("💳 Ví Tmmo Thuê Số",
+    `💰 Số dư tiền: **${dcMoney(vnd.data.balance)}**\n` +
+    `✨ Token ASTRAL: **${Number(wallet.data.balance || 0).toLocaleString("vi-VN")}**\n\n` +
+    (txs ? "**Giao dịch gần nhất**\n" + txs : "Chưa có giao dịch tiền."), 0x57f287)],
+    components: [
+      dcRow(dcBtn("dc:nap:10000", "Nạp 10k", 3), dcBtn("dc:nap:20000", "Nạp 20k", 3),
+            dcBtn("dc:nap:50000", "Nạp 50k", 3), dcBtn("dc:nap:100000", "Nạp 100k", 3)),
+      dcRow(dcBtn("dc:napcustom", "Số tiền khác", 1, "✏️"),
+            dcBtn("dc:topupcheck", "Kiểm tra nạp", 2, "🔄"),
+            dcBtn("dc:menu", "Menu", 2, "🏠"))] };
+}
+async function dcBankConfig(env) {
+  if (env.BANK_SHORT && env.BANK_ACCOUNT)
+    return { bank: env.BANK_SHORT, acc: env.BANK_ACCOUNT,
+             name: env.BANK_ACCOUNT_NAME || "" };
+  try {
+    await ensureTables(env.DB);
+    const row = await env.DB.prepare(
+      "SELECT value FROM meta WHERE key = 'discord_bank_config'").first();
+    if (row && row.value) return JSON.parse(row.value);
+  } catch {}
+  return {};
+}
+async function dcNapData(env, interaction, amount) {
+  amount = Math.max(1000, Math.min(100000000, Math.trunc(Number(amount) || 0)));
+  const cfg = await dcBankConfig(env);
+  const user = dcUser(interaction);
+  const des = "NAPDC" + user.id;
+  if (!cfg.bank || !cfg.acc)
+    return { embeds: [dcEmbed("⚠️ Chưa cấu hình QR nạp tiền",
+      "Admin đang cập nhật thông tin nhận tiền. Bạn liên hệ hỗ trợ nhé.", 0xed4245)],
+      components: [dcRow(dcBtn("dc:support", "Hỗ trợ", 1, "🆘"))] };
+  const qr = "https://qr.sepay.vn/img?" + new URLSearchParams({
+    bank: cfg.bank, acc: cfg.acc, template: "compact",
+    amount: String(amount), des }).toString();
+  return { embeds: [dcEmbed("🏦 Nạp tiền vào ví Discord",
+    `Số tiền: **${dcMoney(amount)}**\nNgân hàng: **${cfg.bank}**\n` +
+    (cfg.name ? `Chủ tài khoản: **${cfg.name}**\n` : "") +
+    `Nội dung chuyển khoản: **\`${des}\`**\n\n` +
+    "Quét QR để chuyển đúng số tiền và nội dung. Chuyển xong bấm **Kiểm tra nạp**, tiền tự vào ví Discord.",
+    0x57f287, null, qr)],
+    components: [dcRow(dcBtn("dc:topupcheck", "Kiểm tra nạp", 3, "🔄"),
+                       dcBtn("dc:wallet", "Xem ví", 2, "💳"))] };
+}
+async function dcShopeeData(env, interaction, tab = "new") {
+  const { data } = await dcCall(env, handleShopee, interaction);
+  const rows = (tab === "old" ? data.old : data.new) || [];
+  const lines = rows.slice(0, 12).map(x =>
+    `• \`${x.code}\` — giảm **${x.amount || ""}** từ ${x.min_spend || "0đ"}` +
+    (x.campaign ? ` — ${dcCut(x.campaign, 60)}` : "")).join("\n");
+  return { embeds: [dcEmbed(tab === "old"
+      ? "🎟️ Mã Shopee người cũ" : "🎟️ Mã Shopee người mới",
+    (lines || "Hiện chưa có mã trong mục này.") +
+    "\n\nMã có lượt dùng giới hạn và điều kiện tài khoản. Lưu mã sớm trong Shopee.",
+    0xee4d2d)],
+    components: [dcRow(dcBtn("dc:shopee:new", "Người mới", tab === "new" ? 3 : 2),
+                       dcBtn("dc:shopee:old", "Người cũ", tab === "old" ? 3 : 2),
+                       dcBtn("dc:menu", "Menu", 2, "🏠"))] };
+}
+async function dcAiState(env, uid) {
+  try {
+    await ensureTables(env.DB);
+    const row = await env.DB.prepare("SELECT value FROM meta WHERE key = ?")
+      .bind("discord_ai_" + uid).first();
+    if (row && row.value) return JSON.parse(row.value);
+  } catch {}
+  return { model: "claude", history: [] };
+}
+async function dcSaveAiState(env, uid, state) {
+  await ensureTables(env.DB);
+  await env.DB.prepare(
+    "INSERT INTO meta (key, value) VALUES (?, ?) " +
+    "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind("discord_ai_" + uid, JSON.stringify(state)).run();
+}
+const DC_MODELS = { claude: "Claude Opus 5.5", gpt: "GPT-6.3 Astra",
+                    deepseek: "DeepSeek" };
+async function dcAiHomeData(env, interaction) {
+  const state = await dcAiState(env, dcUser(interaction).id);
+  return { embeds: [dcEmbed("✨ Chat AI ASTRAL",
+    `Mô hình đang chọn: **${DC_MODELS[state.model] || DC_MODELS.claude}**\n` +
+    "Bấm **Đặt câu hỏi** để chat. Bot nhớ tối đa 12 lượt gần nhất.", 0x9b59b6)],
+    components: [
+      dcSelect("dc:aimodel", "Chọn mô hình AI", Object.entries(DC_MODELS)
+        .map(([value, label]) => ({ label, value }))),
+      dcRow(dcBtn("dc:aiask", "Đặt câu hỏi", 1, "💬"),
+            dcBtn("dc:aiclear", "Xóa ngữ cảnh", 2, "🧹"),
+            dcBtn("dc:menu", "Menu", 2, "🏠"))] };
+}
+async function dcAiAnswerData(env, interaction, prompt, model) {
+  const uid = String(dcUser(interaction).id);
+  const state = await dcAiState(env, uid);
+  if (model && DC_MODELS[model]) state.model = model;
+  const { data } = await dcCall(env, handleChat, interaction, {
+    prompt, model: state.model, history: state.history || [],
+    system: "Bạn là ASTRAL AI của Tmmo Thuê Số. Trả lời tiếng Việt rõ ràng, hữu ích. " +
+            "Dùng Markdown Discord vừa phải, không bịa giá hoặc tồn kho.",
+    max_tokens: 1200, level: 1 });
+  if (!data.reply) {
+    const text = data.error === "insufficient_tokens"
+      ? `Bạn còn **${Number(data.balance || 0).toLocaleString("vi-VN")} Token**, chưa đủ cho câu hỏi này.`
+      : "AI đang bận hoặc chưa cấu hình xong. Bạn thử lại sau ít phút nhé.";
+    return { embeds: [dcEmbed("⚠️ AI chưa trả lời được", text, 0xed4245)],
+      components: [dcRow(dcBtn("dc:ai", "Về Chat AI", 1, "✨"))] };
+  }
+  state.history = [...(state.history || []),
+    { role: "me", text: dcCut(prompt, 2000) },
+    { role: "ai", text: dcCut(data.reply, 3000) }].slice(-12);
+  await dcSaveAiState(env, uid, state);
+  return { embeds: [dcEmbed("✨ " + (DC_MODELS[state.model] || "ASTRAL AI"),
+    dcCut(data.reply, 3900) +
+    (data.balance !== undefined
+      ? `\n\n✨ Token còn: **${Number(data.balance).toLocaleString("vi-VN")}**` : ""),
+    0x9b59b6)],
+    components: [dcRow(dcBtn("dc:aiask", "Hỏi tiếp", 1, "💬"),
+                       dcBtn("dc:aiclear", "Xóa ngữ cảnh", 2, "🧹"),
+                       dcBtn("dc:menu", "Menu", 2, "🏠"))] };
+}
+function dcSupportData(interaction) {
+  const user = dcUser(interaction);
+  return { embeds: [dcEmbed("🆘 Hỗ trợ Tmmo Thuê Số",
+    `Discord ID của bạn: **\`${user.id}\`**\n\n` +
+    "Khi cần hỗ trợ đơn hàng, thuê số hoặc nạp tiền, gửi admin mã đơn và Discord ID này. " +
+    "Không gửi mật khẩu tài khoản cho bất kỳ ai.", 0xfee75c)],
+    components: [dcRow(dcBtn("dc:menu", "Về menu", 1, "🏠"))] };
+}
+const hexBytes = hex => new Uint8Array(
+  (String(hex).match(/.{1,2}/g) || []).map(x => parseInt(x, 16)));
+export async function verifyDiscordSignature(publicKey, signature, timestamp, rawBody) {
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw", hexBytes(publicKey), { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify(
+      { name: "Ed25519" }, key, hexBytes(signature),
+      new TextEncoder().encode(String(timestamp) + rawBody));
+  } catch { return false; }
+}
+async function handleDiscordInteraction(request, env, ctx) {
+  const raw = await request.text();
+  const signature = request.headers.get("X-Signature-Ed25519") || "";
+  const timestamp = request.headers.get("X-Signature-Timestamp") || "";
+  const publicKey = env.DISCORD_PUBLIC_KEY || DISCORD_PUBLIC_KEY;
+  if (!await verifyDiscordSignature(publicKey, signature, timestamp, raw))
+    return new Response("invalid request signature", { status: 401 });
+  let interaction;
+  try { interaction = JSON.parse(raw); }
+  catch { return new Response("bad json", { status: 400 }); }
+  const reply = obj => new Response(JSON.stringify(obj),
+    { headers: { "Content-Type": "application/json" } });
+  if (interaction.type === 1) return reply({ type: 1 });
+  const user = dcUser(interaction);
+  if (!user.id) return reply(dcMsg({ content: "Không đọc được tài khoản Discord." }));
+  // Tạo ví Discord ngay lần đầu tương tác để báo khách mới cho admin.
+  if (env.DB) await ensureUser(env.DB, "discord:" + user.id, dcName(user), env)
+    .catch(() => {});
+
+  if (interaction.type === 2) {
+    const name = interaction.data.name;
+    const opts = dcOptions(interaction);
+    if (name === "menu") return reply(dcMsg(dcMenuData()));
+    if (name === "shop")
+      return reply(dcDefer(ctx, interaction,
+        () => dcShopData(env, "all", 0, String(opts.tu_khoa || ""))));
+    if (name === "thueso")
+      return reply(dcDefer(ctx, interaction,
+        () => dcRentData(env, interaction, String(opts.dich_vu || ""))));
+    if (name === "lich-su")
+      return reply(dcDefer(ctx, interaction, () => dcHistoryData(env, interaction)));
+    if (name === "vi")
+      return reply(dcDefer(ctx, interaction, () => dcWalletData(env, interaction)));
+    if (name === "nap")
+      return reply(dcDefer(ctx, interaction,
+        () => opts.so_tien ? dcNapData(env, interaction, opts.so_tien)
+                           : dcWalletData(env, interaction)));
+    if (name === "ma-shopee")
+      return reply(dcDefer(ctx, interaction,
+        () => dcShopeeData(env, interaction, "new")));
+    if (name === "ai") {
+      if (opts.cau_hoi)
+        return reply(dcDefer(ctx, interaction,
+          () => dcAiAnswerData(env, interaction, String(opts.cau_hoi),
+                               String(opts.mo_hinh || ""))));
+      if (opts.mo_hinh) {
+        const state = await dcAiState(env, user.id);
+        state.model = String(opts.mo_hinh);
+        await dcSaveAiState(env, user.id, state);
+      }
+      return reply(dcMsg(await dcAiHomeData(env, interaction)));
+    }
+    if (name === "ai-xoa") {
+      await dcSaveAiState(env, user.id, { model: "claude", history: [] });
+      return reply(dcMsg({ embeds: [dcEmbed("🧹 Đã xóa ngữ cảnh",
+        "Chat AI sẽ bắt đầu cuộc trò chuyện mới.", 0x57f287)],
+        components: [dcRow(dcBtn("dc:ai", "Chat AI", 1, "✨"))] }));
+    }
+    if (name === "id")
+      return reply(dcMsg({ embeds: [dcEmbed("🆔 Discord ID",
+        "ID của bạn: **\`" + user.id + "\`**", 0x00b0f4)] }));
+    if (name === "hotro") return reply(dcMsg(dcSupportData(interaction)));
+  }
+
+  if (interaction.type === 3 || interaction.type === 5) {
+    const customId = String(interaction.data.custom_id || "");
+    const values = interaction.data.values || [];
+    const modalValue = () => {
+      const row = (interaction.data.components || [])[0] || {};
+      return String(((row.components || [])[0] || {}).value || "").trim();
+    };
+    if (customId === "dc:menu") return reply(dcUpdate(dcMenuData()));
+    if (customId === "dc:support") return reply(dcUpdate(dcSupportData(interaction)));
+    if (customId === "dc:shopsearch")
+      return reply(dcModal("dc:shopsearch:submit", "Tìm gói AI",
+        "Từ khóa", "Ví dụ: ChatGPT Plus", 1));
+    if (customId === "dc:shopsearch:submit")
+      return reply(dcDefer(ctx, interaction,
+        () => dcShopData(env, "all", 0, modalValue()), true));
+    if (customId === "dc:rentsearch")
+      return reply(dcModal("dc:rentsearch:submit", "Tìm dịch vụ thuê số",
+        "Tên dịch vụ", "Ví dụ: Shopee", 1));
+    if (customId === "dc:rentsearch:submit")
+      return reply(dcDefer(ctx, interaction,
+        () => dcRentData(env, interaction, modalValue()), true));
+    if (customId === "dc:napcustom")
+      return reply(dcModal("dc:napcustom:submit", "Nạp tiền vào ví",
+        "Số tiền VNĐ", "Ví dụ: 50000", 1));
+    if (customId === "dc:napcustom:submit") {
+      const amount = Number(modalValue().replace(/[^0-9]/g, ""));
+      return reply(dcDefer(ctx, interaction,
+        () => dcNapData(env, interaction, amount), true));
+    }
+    if (customId === "dc:aiask")
+      return reply(dcModal("dc:aiask:submit", "Hỏi ASTRAL AI",
+        "Câu hỏi", "Nhập câu hỏi của bạn...", 2));
+    if (customId === "dc:aiask:submit")
+      return reply(dcDefer(ctx, interaction,
+        () => dcAiAnswerData(env, interaction, modalValue(), ""), true));
+    if (customId === "dc:shop")
+      return reply(dcDefer(ctx, interaction, () => dcShopData(env), true));
+    if (customId.startsWith("dc:shopcat:"))
+      return reply(dcDefer(ctx, interaction,
+        () => dcShopData(env, String(values[0] || "all"), 0,
+                         dcUnb64(customId.split(":")[2] || "")), true));
+    if (customId.startsWith("dc:shop:")) {
+      const [, , cat, page, q] = customId.split(":");
+      return reply(dcDefer(ctx, interaction,
+        () => dcShopData(env, cat || "all", Number(page) || 0, dcUnb64(q || "")), true));
+    }
+    if (customId === "dc:product")
+      return reply(dcDefer(ctx, interaction,
+        () => dcProductData(env, String(values[0] || "")), true));
+    if (customId.startsWith("dc:prod:")) {
+      const parts = customId.split(":");
+      return reply(dcDefer(ctx, interaction,
+        () => dcProductData(env, parts[2], Number(parts[3]) || 1, parts[4] === "1"), true));
+    }
+    if (customId.startsWith("dc:buy:")) {
+      const parts = customId.split(":");
+      return reply(dcDefer(ctx, interaction,
+        () => dcBuyData(env, interaction, parts[2], Number(parts[3]) || 1,
+                        parts[4] === "1"), true));
+    }
+    if (customId === "dc:rent")
+      return reply(dcDefer(ctx, interaction, () => dcRentData(env, interaction), true));
+    if (customId === "dc:rentservice")
+      return reply(dcDefer(ctx, interaction,
+        () => dcRentConfirmData(env, interaction, values[0]), true));
+    if (customId.startsWith("dc:rentgo:")) {
+      const serviceId = Number(customId.split(":")[2]);
+      return reply(dcDefer(ctx, interaction, async () => {
+        const { data } = await dcCall(env, handleRent, interaction,
+          { service_id: serviceId });
+        if (!data.ok)
+          return { embeds: [dcEmbed("⚠️ Chưa thuê được số",
+            data.error === "insufficient_vnd"
+              ? `Ví còn **${dcMoney(data.balance)}**, cần **${dcMoney(data.price)}**.`
+              : "Nguồn số đang lỗi, tiền đã được hoàn nếu đã trừ.", 0xed4245)],
+            components: [dcRow(dcBtn("dc:wallet", "Nạp tiền", 3, "💳"),
+                               dcBtn("dc:rent", "Thử lại", 1, "📱"))] };
+        return dcRentalData(data.rental, data.balance);
+      }, true));
+    }
+    if (customId.startsWith("dc:rentcheck:")) {
+      const id = Number(customId.split(":")[2]);
+      return reply(dcDefer(ctx, interaction, async () => {
+        const { data } = await dcCall(env, handleRentalCheck, interaction, { id });
+        if (!data.rental)
+          return { embeds: [dcEmbed("⚠️ Không tìm thấy lượt thuê",
+            "Lượt thuê này không còn trong lịch sử của bạn.", 0xed4245)],
+            components: [dcRow(dcBtn("dc:rent", "Thuê số", 1, "📱"))] };
+        return dcRentalData(data.rental, data.balance);
+      }, true));
+    }
+    if (customId === "dc:history")
+      return reply(dcDefer(ctx, interaction, () => dcHistoryData(env, interaction), true));
+    if (customId === "dc:wallet")
+      return reply(dcDefer(ctx, interaction, () => dcWalletData(env, interaction), true));
+    if (customId.startsWith("dc:nap:"))
+      return reply(dcDefer(ctx, interaction,
+        () => dcNapData(env, interaction, Number(customId.split(":")[2])), true));
+    if (customId === "dc:topupcheck")
+      return reply(dcDefer(ctx, interaction, async () => {
+        const { data } = await dcCall(env, handleTopupCheck, interaction);
+        const wallet = await dcWalletData(env, interaction);
+        if (Number(data.credited) > 0)
+          wallet.embeds[0].description =
+            `🎉 Đã cộng **${dcMoney(data.credited)}** vào ví!\n\n` +
+            wallet.embeds[0].description;
+        return wallet;
+      }, true));
+    if (customId.startsWith("dc:shopee:"))
+      return reply(dcDefer(ctx, interaction,
+        () => dcShopeeData(env, interaction, customId.split(":")[2] || "new"), true));
+    if (customId === "dc:ai")
+      return reply(dcUpdate(await dcAiHomeData(env, interaction)));
+    if (customId === "dc:aimodel")
+      return reply(dcDefer(ctx, interaction, async () => {
+        const state = await dcAiState(env, user.id);
+        state.model = String(values[0] || "claude");
+        await dcSaveAiState(env, user.id, state);
+        return dcAiHomeData(env, interaction);
+      }, true));
+    if (customId === "dc:aiclear")
+      return reply(dcDefer(ctx, interaction, async () => {
+        await dcSaveAiState(env, user.id, { model: "claude", history: [] });
+        return dcAiHomeData(env, interaction);
+      }, true));
+  }
+  return reply(dcMsg(dcMenuData()));
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (request.method !== "POST") return json({ error: "method" }, 405);
+    const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    if (path === "/discord/interactions")
+      return await handleDiscordInteraction(request, env, ctx);
     let body;
     try { body = await request.json(); } catch { return json({ error: "bad json" }, 400); }
-    const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
     try {
       if (path === "/" || path === "/chat") return await handleChat(request, env, body);
-      if (path === "/wallet") return await handleWallet(env, body);
-      if (path === "/gift/redeem") return await handleGiftRedeem(env, body);
-      if (path === "/services") return await handleServices(env, body);
-      if (path === "/rent") return await handleRent(env, body);
-      if (path === "/rentals") return await handleRentals(env, body);
-      if (path === "/rental/check") return await handleRentalCheck(env, body);
-      if (path === "/vnd") return await handleVnd(env, body);
-      if (path === "/topup/check") return await handleTopupCheck(env, body);
-      if (path === "/shopee") return await handleShopee(env, body);
-      if (path === "/buy") return await handleBuy(env, body);
+      if (path === "/wallet") return await handleWallet(env, body, request);
+      if (path === "/gift/redeem") return await handleGiftRedeem(env, body, request);
+      if (path === "/services") return await handleServices(env, body, request);
+      if (path === "/rent") return await handleRent(env, body, request);
+      if (path === "/rentals") return await handleRentals(env, body, request);
+      if (path === "/rental/check") return await handleRentalCheck(env, body, request);
+      if (path === "/vnd") return await handleVnd(env, body, request);
+      if (path === "/topup/check") return await handleTopupCheck(env, body, request);
+      if (path === "/shopee") return await handleShopee(env, body, request);
+      if (path === "/buy") return await handleBuy(env, body, request);
       if (path === "/products") return await handleProducts(env, body);
       if (path.startsWith("/admin/")) return await handleAdmin(request, env, body, path);
       return json({ error: "not_found" }, 404);
