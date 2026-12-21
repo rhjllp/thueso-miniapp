@@ -764,7 +764,10 @@ async function stnProducts(env) {
   const catMk = await catMarkups(env);
   const out = [];
   for (const cat of data.categories || []) {
-    if (!STN_AI_CATS.has(String(cat.name || "").trim().toLowerCase())) continue;
+    // Nguồn đổi tên danh mục AI thành dạng "ChatGPT 2", "Claude 2"...
+    const catName = String(cat.name || "").trim().toLowerCase()
+      .replace(/\s+\d+$/, "");
+    if (!STN_AI_CATS.has(catName)) continue;
     for (const pk of cat.products || []) {
       const cost = Math.trunc(Number(pk.price) || 0);
       if (cost <= 0) continue;
